@@ -1,0 +1,265 @@
+// use prisma-8
+// RestFood data contract — Module 1
+// Docs: https://prisma.io/docs (Prisma 8 / contract.prisma)
+
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
+// ─────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────
+
+enum StaffRole {
+  @@type("pg/text@1")
+  ADMIN        = "ADMIN"
+  RECEPTIONIST = "RECEPTIONIST"
+  CHEF         = "CHEF"
+  HELPER       = "HELPER"
+}
+
+enum SessionStatus {
+  @@type("pg/text@1")
+  OPEN   = "OPEN"
+  CLOSED = "CLOSED"
+}
+
+enum OrderStatus {
+  @@type("pg/text@1")
+  PENDING_PAYMENT = "PENDING_PAYMENT"
+  PAID            = "PAID"
+  SENT_TO_KITCHEN = "SENT_TO_KITCHEN"
+  READY           = "READY"
+  DELIVERED       = "DELIVERED"
+  COMPLETED       = "COMPLETED"
+  CANCELLED       = "CANCELLED"
+}
+
+enum PaymentMethod {
+  @@type("pg/text@1")
+  ONLINE = "ONLINE"
+  CASH   = "CASH"
+}
+
+enum PaymentStatus {
+  @@type("pg/text@1")
+  PENDING  = "PENDING"
+  PAID     = "PAID"
+  FAILED   = "FAILED"
+  REFUNDED = "REFUNDED"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Staff (Admin / Receptionist / Chef / Helper — customers have no account)
+// ─────────────────────────────────────────────────────────────
+
+model Staff {
+  id           Uuid      @id @onCreate(uuid(7))
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         StaffRole @default(HELPER)
+  isActive     Boolean   @default(true)
+
+  collectedPayments Payment[] @relation("PaymentCollectedBy")
+  sentOrders        Order[]   @relation("OrderSentToKitchenBy")
+  readyOrders       Order[]   @relation("OrderMarkedReadyBy")
+  deliveredOrders   Order[]   @relation("OrderDeliveredBy")
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+// ─────────────────────────────────────────────────────────────
+// Table — every table owns a random, regenerable QR token
+// ─────────────────────────────────────────────────────────────
+
+model Table {
+  id       Uuid   @id @onCreate(uuid(7))
+  number   String @unique
+  seats    Int    @default(4)
+  location String?
+  // 32 bytes of CSPRNG entropy, base64url encoded (43 chars). Never derived from the id.
+  qrToken  String @unique
+  isActive Boolean @default(true)
+
+  sessions TableSession[]
+  feedback Feedback[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+// ─────────────────────────────────────────────────────────────
+// TableSession — one dining visit at one table.
+// Orders always hang off a session, never off a bare table number.
+// ─────────────────────────────────────────────────────────────
+
+model TableSession {
+  id         Uuid          @id @onCreate(uuid(7))
+  tableId    Uuid
+  table      Table         @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  status     SessionStatus @default(OPEN)
+  guestCount Int?
+  // Opaque per-session key handed to the customer's browser after scanning the QR.
+  guestToken String        @unique
+  openedAt   DateTime      @default(now())
+  closedAt   DateTime?
+
+  orders   Order[]
+  feedback Feedback[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([tableId, status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Menu
+// ─────────────────────────────────────────────────────────────
+
+model Category {
+  id        Uuid   @id @onCreate(uuid(7))
+  name      String @unique
+  slug      String @unique
+  sortOrder Int    @default(0)
+  isActive  Boolean @default(true)
+
+  items MenuItem[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+model MenuItem {
+  id          Uuid     @id @onCreate(uuid(7))
+  categoryId  Uuid
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name        String
+  description String?
+  price       Decimal(as: string, precision: 10, scale: 2)
+  imageUrl    String?
+  isAvailable Boolean  @default(true)
+  sortOrder   Int      @default(0)
+
+  orderItems OrderItem[]
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([categoryId, isAvailable])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Orders
+// ─────────────────────────────────────────────────────────────
+
+model Order {
+  id         Uuid        @id @onCreate(uuid(7))
+  // Short human-readable ticket number shown on the kitchen screen (e.g. "A-104").
+  code        String      @unique
+  sessionId  Uuid
+  session    TableSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  status     OrderStatus @default(PENDING_PAYMENT)
+
+  subtotal    Decimal(as: string, precision: 10, scale: 2)
+  serviceFee  Decimal(as: string, precision: 10, scale: 2) @default(0)
+  total       Decimal(as: string, precision: 10, scale: 2)
+  note        String?
+
+  // Audit trail for the kitchen pipeline.
+  paidAt           DateTime?
+  sentToKitchenAt  DateTime?
+  readyAt          DateTime?
+  deliveredAt      DateTime?
+  completedAt      DateTime?
+
+  sentToKitchenBy     Uuid?
+  sentToKitchenByStaff Staff? @relation("OrderSentToKitchenBy", fields: [sentToKitchenBy], references: [id], onDelete: SetNull)
+  markedReadyBy       Uuid?
+  markedReadyByStaff  Staff? @relation("OrderMarkedReadyBy", fields: [markedReadyBy], references: [id], onDelete: SetNull)
+  deliveredBy         Uuid?
+  deliveredByStaff    Staff? @relation("OrderDeliveredBy", fields: [deliveredBy], references: [id], onDelete: SetNull)
+
+  items    OrderItem[]
+  payments Payment[]
+  feedback Feedback?
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([sessionId, status])
+  @@index([status, paidAt])
+}
+
+model OrderItem {
+  id         Uuid  @id @onCreate(uuid(7))
+  orderId    Uuid
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId Uuid
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+
+  // Price snapshot: later menu edits must never change an old order.
+  nameSnapshot String
+  unitPrice    Decimal(as: string, precision: 10, scale: 2)
+  quantity     Int     @default(1)
+  lineTotal    Decimal(as: string, precision: 10, scale: 2)
+  note         String?
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([orderId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Payments — money is collected before the kitchen sees the order
+// ─────────────────────────────────────────────────────────────
+
+model Payment {
+  id      Uuid          @id @onCreate(uuid(7))
+  orderId Uuid
+  order   Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount  Decimal(as: string, precision: 10, scale: 2)
+  method  PaymentMethod
+  status  PaymentStatus @default(PENDING)
+
+  // SSLCommerz transaction id (tran_id) / validation id (val_id) for ONLINE payments.
+  gatewayTransactionId String? @unique
+  gatewayValidationId  String?
+  gatewayPayload       String?
+
+  // CASH payments are confirmed by the helper who collected the money.
+  collectedById    Uuid?
+  collectedByStaff Staff? @relation("PaymentCollectedBy", fields: [collectedById], references: [id], onDelete: SetNull)
+  collectedAt      DateTime?
+  paidAt           DateTime?
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([orderId, status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Feedback
+// ─────────────────────────────────────────────────────────────
+
+model Feedback {
+  id        Uuid          @id @onCreate(uuid(7))
+  sessionId Uuid
+  session   TableSession  @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  tableId   Uuid
+  table     Table         @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  orderId   Uuid?         @unique
+  order     Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  rating    Int
+  comment   String?
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@check(expression: sql`rating >= 1 AND rating <= 5`, name: "feedback_rating_range")
+}
