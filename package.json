@@ -1,0 +1,19 @@
+{
+  "name": "restfood",
+  "private": true,
+  "description": "QR-based restaurant ordering system (client + server)",
+  "scripts": {
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "contract:emit": "npm --prefix server run contract:emit",
+    "db:migrate": "npm --prefix server run db:migrate",
+    "db:init": "npm --prefix server run db:init",
+    "db:update": "npm --prefix server run db:update",
+    "db:verify": "npm --prefix server run db:verify",
+    "migration:plan": "npm --prefix server run migration:plan",
+    "seed": "npm --prefix server run seed",
+    "typecheck": "npm --prefix server run typecheck",
+    "install:all": "npm --prefix server install && npm --prefix client install"
+  }
+}

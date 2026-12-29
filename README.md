@@ -78,7 +78,20 @@ cd "D:/Project+automation/RestFood"
 docker compose up -d db          # polls on localhost:5432, db=restfood_dev
 ```
 
-### Server
+### Shortcuts from the project root
+
+`package.json` at the root forwards every command, so you do not have to `cd`:
+
+```bash
+npm run server                   # = server  → npm run dev
+npm run client                   # = client  → npm run dev
+npm run db:migrate               # = server  → apply migrations
+npm run seed
+npm run db:verify
+npm run contract:emit
+```
+
+### Server (from `server/`)
 
 ```bash
 cd server
