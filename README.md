@@ -1,0 +1,183 @@
+# RestFood — Module 1 (Foundation)
+
+QR-based restaurant ordering system with no waiters. **Module 1 only**: project
+structure, database schema, security groundwork, Express hardening, migration and seed.
+
+```
+RestFood/
+├── client/                 React 19 + Vite 8 + Tailwind 4 (TypeScript)
+│   ├── src/App.tsx         API/DB status probe + seeded menu
+│   └── vite.config.ts      /api proxy → http://localhost:4000
+├── server/                 Express 5 + Zod 4 + Prisma ORM 8 (PostgreSQL)
+│   ├── src/config/env.ts   Zod-validated environment (fail fast at boot)
+│   ├── src/lib/            AppError, asyncHandler, CSPRNG token helpers
+│   ├── src/middleware/     error handler, Zod validate(), rate limiters
+│   ├── src/routes/         health, public menu
+│   ├── src/prisma/         contract.prisma (schema) + emitted contract
+│   ├── migrations/         generated migration (SQL DDL, checked in)
+│   ├── scripts/seed.ts     idempotent seed
+│   └── prisma.config.ts    Prisma 8 CLI config
+└── docker-compose.yml      Postgres 18 for local dev
+```
+
+Versions (current stable at time of writing): Express 5.3, Zod 4.6, Prisma ORM 8.0
+(`@prisma/orm-postgres`), Vite 8.4, React 19.3, Tailwind 4.3, Node 24.
+
+---
+
+## 1. Schema relationships
+
+```
+Staff ──(audit: sentToKitchenBy / markedReadyBy / deliveredBy / collectedBy)──┐
+                                                                              │
+Table 1───N TableSession 1───N Order 1───N OrderItem N───1 MenuItem N───1 Category
+  │                               │  │
+  │                               │  └──1..N Payment (ONLINE via SSLCommerz | CASH by helper)
+  └────────1───N Feedback ────────┘  (nullable link to a specific order)
+```
+
+* **Table → TableSession → Order.** An order never points at "table 3"; it points at
+  one *visit* at table 3. A new session means a new bill, even at the same table.
+  Closing a session does not delete history (`onDelete: Restrict`).
+* **Category → MenuItem → OrderItem.** `OrderItem` stores `nameSnapshot`, `unitPrice`
+  and `lineTotal`, so re-pricing or renaming a menu item never rewrites an old bill.
+* **Order → Payment.** An order can have several payment attempts (a failed online
+  attempt then a successful one or cash), but only a `PAID` payment unlocks the kitchen.
+* **Feedback** attaches to the session (and the table), optionally to one order, and is
+  constrained to a 1–5 rating by a database `CHECK`.
+* **Staff** is only referenced for accountability: who sent the ticket, who marked it
+  ready, who delivered it, who took the cash.
+
+### Order status flow
+
+```
+PENDING_PAYMENT ──payment PAID──▶ PAID ──receptionist──▶ SENT_TO_KITCHEN
+        │                                                        │
+        │ cancelled                                              ▼
+        └──────────────────────────────▶ CANCELLED            READY ──helper──▶ DELIVERED ──▶ COMPLETED
+```
+
+* `PENDING_PAYMENT` — order exists, money not received. Never visible to the kitchen.
+* `PAID` — money received (online callback or helper cash confirmation). Sits in the
+  reception queue.
+* `SENT_TO_KITCHEN` — receptionist pushed it to the chef; `sentToKitchenAt/By` stamped.
+* `READY` — chef finished; `readyAt/By` stamped.
+* `DELIVERED` — helper handed it to the table; `deliveredAt/By` stamped.
+* `COMPLETED` — session settled/closed. `CANCELLED` is reachable from any pre-kitchen state.
+* `paidAt` is the only timestamp the kitchen queue ever filters on (see the
+  `@@index([status, paidAt])`), which enforces "only paid orders reach the kitchen".
+
+---
+
+## 2. Commands
+
+### Start Postgres (optional — skip if you already run one)
+
+```bash
+cd "D:/Project+automation/RestFood"
+docker compose up -d db          # polls on localhost:5432, db=restfood_dev
+```
+
+### Server
+
+```bash
+cd server
+cp .env.example .env             # then set DATABASE_URL
+npm install
+
+npm run contract:emit            # regenerate contract.json / contract.d.ts after schema edits
+npm run db:migrate               # apply migrations/app/* (creates every table)
+npm run seed                     # staff, tables (with QR tokens), menu, one paid demo order
+npm run dev                      # http://localhost:4000
+```
+
+Iterating on the schema later:
+
+```bash
+npm run contract:emit
+npm run migration:plan -- --name add_something
+npm run db:migrate
+npm run db:verify                # confirms DB == contract
+```
+
+Fresh empty database? `npm run db:init` applies the contract in one shot.
+
+### Client
+
+```bash
+cd client
+npm install
+npm run dev                      # http://localhost:5173
+```
+
+---
+
+## 3. How to test Module 1
+
+```bash
+# 1. liveness + database reachability
+curl http://localhost:4000/api/v1/health
+# → {"success":true,"data":{"status":"ok","database":"up",...}}
+
+# 2. public menu (seeded, categories with nested items)
+curl http://localhost:4000/api/v1/menu
+
+# 3. unknown route → 404 through the central error handler
+curl -i http://localhost:4000/api/v1/nope
+
+# 4. malformed JSON → 400 BAD_REQUEST (not a 500)
+curl -i -X POST http://localhost:4000/api/v1/menu -H "Content-Type: application/json" -d '{bad'
+
+# 5. CORS allow-list
+curl -i -H "Origin: http://evil.example" http://localhost:4000/api/v1/health   # → 403
+curl -i -H "Origin: http://localhost:5173" http://localhost:4000/api/v1/health # → 200
+
+# 6. rate limiting appears in the response headers
+curl -D - -o /dev/null http://localhost:4000/api/v1/health | grep -i ratelimit
+```
+
+Then open **http://localhost:5173**: the page shows `database: up` and the seeded menu.
+
+Database checks worth running (`psql "$DATABASE_URL"`):
+
+```sql
+\dt                                   -- Staff, Table, TableSession, Category, MenuItem,
+                                      -- Order, OrderItem, Payment, Feedback
+SELECT number, length("qrToken") FROM "Table";        -- 43 chars, unique per table
+SELECT conname FROM pg_constraint WHERE contype = 'c'; -- enum + rating CHECK constraints
+```
+
+### What was verified in this session
+
+| Check | Result |
+|---|---|
+| `prisma contract emit` | passes (contract.json + contract.d.ts generated) |
+| `migration plan --from @empty --name init` | generated `migrations/app/20261229T1339_init` |
+| `tsc --noEmit` (server) | 0 errors |
+| `npm start` (server boots, no DB) | listening; health returns `database: down` (503) |
+| 404 / 400 malformed JSON / 403 CORS / helmet headers / rate-limit headers | confirmed by curl |
+| `npm run build` (client) | built successfully |
+
+**Not verified:** the migration was never applied and the seed never ran, because this
+machine has no PostgreSQL server or Docker installed. Run `db:migrate` + `seed` once a
+database is reachable and they should both succeed.
+
+---
+
+## Security decisions taken in Module 1
+
+| Requirement | Implementation |
+|---|---|
+| Non-guessable IDs | Every PK is `Uuid` generated with `@onCreate(uuid(7))` — random, not sequential. |
+| Table QR token | `Table.qrToken` is `@unique`, generated from 32 bytes of `crypto.randomBytes` (43-char base64url), stored separately from `id` so it can be regenerated/reprinted without touching history. |
+| Session-scoped orders | `Order.sessionId` is a required FK to `TableSession`; there is no `tableId` on an order, so table numbers cannot be used to read someone else's order. |
+| Session access | `TableSession.guestToken` is a random per-visit secret handed to the browser after scanning. |
+| Price integrity | `OrderItem.unitPrice`/`lineTotal` (Decimal(10,2), read as exact strings) snapshot the price at order time. |
+| Money | `Decimal(as: string, precision: 10, scale: 2)` — exact numeric columns, no floats anywhere. |
+| Env validation | `src/config/env.ts` parses `process.env` with Zod at boot and exits on invalid config. |
+| Request validation | `validate({ body, query, params })` Zod middleware; failures return `400 VALIDATION_ERROR` with per-field issues. |
+| Central errors | `src/middleware/error.ts` is the only error formatter; DB constraint errors map to 409/400, unknown ones to 500 without leaking details. |
+| Transport hardening | Helmet (CSP `default-src 'none'`), strict CORS allow-list, `x-powered-by` disabled, JSON body capped at 100 kB, compression. |
+| Abuse protection | Global limiter (300 req / 15 min) plus a tighter limiter (20 req / 15 min) on public QR/menu routes. |
+
+All secrets live in `server/.env` (gitignored); `.env.example` documents the keys.

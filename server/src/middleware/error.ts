@@ -41,6 +41,10 @@ export function errorHandler(error: unknown, _req: Request, res: Response, _next
       path: issue.path.join('.') || '(root)',
       message: issue.message,
     }));
+  } else if (isBodyParserError(error)) {
+    status = 400;
+    code = 'BAD_REQUEST';
+    message = 'Malformed JSON body';
   } else if (isPgError(error)) {
     // PostgreSQL driver errors (unique violation, foreign key, check constraint…)
     status = pgErrorStatus(error.code);
@@ -66,6 +70,15 @@ export function errorHandler(error: unknown, _req: Request, res: Response, _next
 }
 
 type PgError = { code: string; message: string; detail?: string; constraint?: string };
+
+/** body-parser tags its failures with a `type`, e.g. `entity.parse.failed`. */
+function isBodyParserError(error: unknown): boolean {
+  return (
+    error instanceof SyntaxError &&
+    typeof (error as { type?: string }).type === 'string' &&
+    (error as { type?: string }).type === 'entity.parse.failed'
+  );
+}
 
 function isPgError(error: unknown): error is PgError {
   return (

@@ -27,10 +27,22 @@ async function main() {
   ];
 
   for (const member of staff) {
-    await db.orm.public.Staff.upsert({
-      create: { name: member.name, email: member.email, role: member.role, passwordHash },
-      update: { name: member.name, role: member.role, passwordHash, isActive: true },
-    });
+    const existing = await db.orm.public.Staff.where({ email: member.email }).first();
+    if (existing) {
+      await db.orm.public.Staff.where({ id: existing.id }).updateFirst({
+        name: member.name,
+        role: member.role,
+        passwordHash,
+        isActive: true,
+      });
+    } else {
+      await db.orm.public.Staff.create({
+        name: member.name,
+        email: member.email,
+        role: member.role,
+        passwordHash,
+      });
+    }
   }
   console.log(`  staff: ${staff.length}`);
 
@@ -44,11 +56,22 @@ async function main() {
   ];
 
   for (const table of tables) {
-    await db.orm.public.Table.upsert({
-      create: { number: table.number, seats: table.seats, location: table.location, qrToken: makeQrToken() },
+    const existing = await db.orm.public.Table.where({ number: table.number }).first();
+    if (existing) {
       // Existing tables keep their printed QR token.
-      update: { seats: table.seats, location: table.location, isActive: true },
-    });
+      await db.orm.public.Table.where({ id: existing.id }).updateFirst({
+        seats: table.seats,
+        location: table.location,
+        isActive: true,
+      });
+    } else {
+      await db.orm.public.Table.create({
+        number: table.number,
+        seats: table.seats,
+        location: table.location,
+        qrToken: makeQrToken(),
+      });
+    }
   }
   console.log(`  tables: ${tables.length}`);
 
@@ -94,10 +117,20 @@ async function main() {
   let menuItemCount = 0;
 
   for (const group of menu) {
-    const category = await db.orm.public.Category.upsert({
-      create: { name: group.category.name, slug: group.category.slug, sortOrder: group.category.sortOrder },
-      update: { name: group.category.name, sortOrder: group.category.sortOrder, isActive: true },
-    });
+    const existingCategory = await db.orm.public.Category.where({ slug: group.category.slug }).first();
+    const category = existingCategory
+      ? await db.orm.public.Category.where({ id: existingCategory.id }).updateFirst({
+          name: group.category.name,
+          sortOrder: group.category.sortOrder,
+          isActive: true,
+        })
+      : await db.orm.public.Category.create({
+          name: group.category.name,
+          slug: group.category.slug,
+          sortOrder: group.category.sortOrder,
+        });
+
+    if (!category) throw new Error(`Could not upsert category ${group.category.slug}`);
 
     for (const [index, item] of group.items.entries()) {
       const existing = await db.orm.public.MenuItem

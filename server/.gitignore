@@ -1,3 +1,9 @@
 node_modules/
 dist/
 .env
+
+# Prisma agent skills (regenerate with: npx prisma skills sync)
+.agents/
+.claude/
+.cursor/
+.devin/

@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import compression from 'compression';
 import { env } from './config/env.js';
+import { AppError } from './lib/errors.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { apiRouter } from './routes/index.js';
@@ -30,7 +31,7 @@ export function createApp(): Express {
         if (env.CORS_ORIGINS.includes(origin) || env.CORS_ORIGINS.includes('*')) {
           return callback(null, true);
         }
-        return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+        return callback(AppError.forbidden(`Origin ${origin} is not allowed by CORS`));
       },
       methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
