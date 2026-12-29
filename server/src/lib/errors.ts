@@ -3,6 +3,8 @@ export type ErrorCode =
   | 'BAD_REQUEST'
   | 'VALIDATION_ERROR'
   | 'UNAUTHORIZED'
+  | 'INVALID_CREDENTIALS'
+  | 'CSRF_FAILED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'

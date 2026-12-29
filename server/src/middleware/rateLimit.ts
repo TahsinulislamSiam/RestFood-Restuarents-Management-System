@@ -23,3 +23,22 @@ export const authLimiter = rateLimit({
   legacyHeaders: false,
   message: jsonLimitResponse,
 });
+
+/**
+ * Login limiter: counts only *failed* attempts per IP (successful logins are
+ * skipped), so a busy reception desk is never locked out while brute force is.
+ */
+export const loginLimiter = rateLimit({
+  windowMs: env.RATE_LIMIT_WINDOW_MS,
+  limit: env.LOGIN_RATE_LIMIT_MAX,
+  skipSuccessfulRequests: true,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Too many failed login attempts. Please try again later.',
+    },
+  },
+});

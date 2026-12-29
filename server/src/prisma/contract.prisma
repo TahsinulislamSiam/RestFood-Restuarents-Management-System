@@ -66,9 +66,35 @@ model Staff {
   sentOrders        Order[]   @relation("OrderSentToKitchenBy")
   readyOrders       Order[]   @relation("OrderMarkedReadyBy")
   deliveredOrders   Order[]   @relation("OrderDeliveredBy")
+  sessions          StaffSession[]
 
   createdAt temporal.CreatedAt
   updatedAt temporal.UpdatedAt
+}
+
+// ─────────────────────────────────────────────────────────────
+// StaffSession — server-side login session.
+// The cookie holds a random token; only its SHA-256 hash is stored, so a
+// database leak cannot be replayed as a login. Sessions expire and are revocable.
+// ─────────────────────────────────────────────────────────────
+
+model StaffSession {
+  id         Uuid   @id @onCreate(uuid(7))
+  staffId    Uuid
+  staff      Staff  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  tokenHash  String @unique
+  csrfHash   String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastUsedAt DateTime?
+  ipAddress  String?
+  userAgent  String?
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([staffId])
+  @@index([expiresAt])
 }
 
 // ─────────────────────────────────────────────────────────────

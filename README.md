@@ -194,3 +194,82 @@ database is reachable and they should both succeed.
 | Abuse protection | Global limiter (300 req / 15 min) plus a tighter limiter (20 req / 15 min) on public QR/menu routes. |
 
 All secrets live in `server/.env` (gitignored); `.env.example` documents the keys.
+
+---
+
+# Module 2 — Staff auth, roles, tables & QR
+
+## What exists now
+
+**Backend**
+
+| Endpoint | Who | Purpose |
+|---|---|---|
+| `POST /api/v1/auth/login` | public (rate limited) | Sign in; sets the session + CSRF cookies |
+| `GET /api/v1/auth/me` | any staff | Who am I (restores the session after a refresh) |
+| `POST /api/v1/auth/logout` | any staff | Revokes the session row, clears cookies |
+| `GET/POST /api/v1/admin/staff` | ADMIN | List / create staff (no public sign-up) |
+| `PATCH /api/v1/admin/staff/:id` | ADMIN | Rename, change role, reactivate |
+| `POST /api/v1/admin/staff/:id/deactivate` | ADMIN | Deactivate **and revoke every session** |
+| `GET/POST /api/v1/admin/tables` | ADMIN | List / create tables |
+| `PATCH /api/v1/admin/tables/:id` | ADMIN | Rename, resize, move, disable |
+| `POST /api/v1/admin/tables/:id/qr/regenerate` | ADMIN | New token → old printed QR stops working |
+| `GET /api/v1/admin/tables/:id/qr.png` / `qr.svg` | ADMIN | Preview / download the QR image |
+
+**How the session works**
+
+* Login creates a `StaffSession` row. The cookie `rf_session` holds a random 32-byte
+  token; the database stores only its SHA-256 (`tokenHash`), so a database leak cannot
+  be replayed as a login.
+* Cookie flags: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, expiry = `SESSION_TTL_HOURS`.
+* Revocation: `revokedAt` is set on logout, on admin deactivation, and automatically when
+  a request arrives for a deactivated account. Expiry is checked on every request.
+* CSRF: `rf_csrf` (readable by our JS) is echoed in `X-CSRF-Token` on every
+  POST/PATCH/DELETE and compared with the hash stored inside the session. Safe methods
+  (GET) pass through. Origin is also verified when present.
+* Passwords: bcrypt, cost 12. A wrong email and a wrong password return the **same**
+  401 `INVALID_CREDENTIALS` message (and a dummy hash compare keeps timing equal).
+* Login attempts: 10 failed attempts per 15 min per IP (`LOGIN_RATE_LIMIT_MAX`);
+  successful logins are not counted.
+
+**Frontend** (React Router)
+
+| Route | Screen |
+|---|---|
+| `/login` | Staff sign-in |
+| `/admin` | Admin overview (staff + table counts) |
+| `/admin/staff` | Create staff, change role, deactivate/reactivate |
+| `/admin/tables` | Create table, QR preview, download PNG/SVG, regenerate, disable |
+| `/reception`, `/kitchen`, `/helper` | Role dashboards (placeholders until Modules 3/5/6) |
+
+Guards: `ProtectedRoute` renders nothing but a spinner/redirect until `/auth/me`
+confirms the session, and the server re-checks the role on every API call.
+
+## Commands
+
+```bash
+npm run contract:emit           # already applied in this module
+npm run db:migrate              # already applied (staff_sessions migration)
+npm run server                  # API on :4000
+npm run client                  # UI  on :5173
+
+# Module 2 smoke test (server must be running)
+npx --prefix server tsx server/scripts/test-module2.ts
+# or: npm run test:module2
+```
+
+Seeded logins (dev only, password `RestFood@123`):
+`admin@restfood.local`, `reception@restfood.local`, `chef@restfood.local`, `helper@restfood.local`.
+
+## Module 2 verification results
+
+`server/scripts/test-module2.ts` prints **36 passed, 0 failed**, including:
+
+* logged-out → `GET /admin/staff` **401**, `GET /admin/tables` **401**, `GET /auth/me` **401**
+* wrong password and unknown email return **identical** `401 INVALID_CREDENTIALS`
+* session cookie is `HttpOnly`, `Secure`, `SameSite=Lax`
+* `POST /admin/staff` without / with a wrong `X-CSRF-Token` → **403 CSRF_FAILED**
+* CHEF → `GET /admin/staff` **403 FORBIDDEN**, `POST /admin/staff` **403**, `POST /admin/tables` **403**
+* deactivated chef: existing cookie → **401** on `/auth/me` and `/admin/staff`, and login → **401**
+* QR png/svg download works; regenerating produces a different image
+* logout → next `/auth/me` is **401**

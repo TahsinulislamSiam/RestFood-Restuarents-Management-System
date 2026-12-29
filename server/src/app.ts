@@ -1,4 +1,5 @@
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import compression from 'compression';
@@ -34,13 +35,16 @@ export function createApp(): Express {
         return callback(AppError.forbidden(`Origin ${origin} is not allowed by CORS`));
       },
       methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
-      credentials: false,
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+      // Session + CSRF cookies travel with the request, so the browser must be
+      // allowed to send credentials — but only for the origins listed above.
+      credentials: true,
       maxAge: 600,
     }),
   );
 
   app.use(compression());
+  app.use(cookieParser());
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 

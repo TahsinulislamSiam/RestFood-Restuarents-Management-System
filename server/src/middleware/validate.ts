@@ -18,7 +18,9 @@ export function validate(schemas: Schemas) {
   return (req: Request, _res: Response, next: NextFunction) => {
     try {
       if (schemas.params) req.params = schemas.params.parse(req.params) as any;
-      if (schemas.query) req.query = schemas.query.parse(req.query) as any;
+      // Express 5 exposes `req.query` as a getter, so parsed query data is parked
+      // on `req.validatedQuery` instead of overwriting the property.
+      if (schemas.query) req.validatedQuery = schemas.query.parse(req.query);
       if (schemas.body) req.body = schemas.body.parse(req.body);
       next();
     } catch (error) {

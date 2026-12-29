@@ -1,103 +1,59 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './auth/AuthContext';
+import ProtectedRoute from './auth/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import { ChefDashboard, HelperDashboard, ReceptionDashboard, RoleHome } from './pages/Dashboards';
+import AdminOverview from './pages/admin/AdminOverview';
+import StaffPage from './pages/admin/StaffPage';
+import TablesPage from './pages/admin/TablesPage';
 
-type Health = {
-  service: string;
-  status: string;
-  database: 'up' | 'down';
-  timestamp: string;
-};
-
-type MenuItem = {
-  id: string;
-  name: string;
-  description: string | null;
-  price: string;
-};
-
-type Category = {
-  id: string;
-  name: string;
-  items: MenuItem[];
-};
+function NotFound() {
+  return (
+    <div className="grid min-h-screen place-items-center bg-neutral-950 px-6 text-center text-neutral-300">
+      <div>
+        <p className="text-sm uppercase tracking-widest text-amber-400">404</p>
+        <h1 className="mt-2 text-2xl font-semibold text-white">Page not found</h1>
+        <Link to="/" className="mt-4 inline-block text-sm text-amber-400 underline-offset-4 hover:underline">
+          Go back
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [menu, setMenu] = useState<Category[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch('/api/v1/health')
-      .then((res) => res.json())
-      .then((body) => setHealth(body.data))
-      .catch(() => setError('API unreachable'));
-
-    fetch('/api/v1/menu')
-      .then((res) => res.json())
-      .then((body) => {
-        if (body.success) setMenu(body.data);
-        else setError('Menu endpoint failed');
-      })
-      .catch(() => setError('API unreachable'));
-  }, []);
-
   return (
-    <main className="min-h-screen bg-neutral-950 text-neutral-100">
-      <div className="mx-auto max-w-3xl px-6 py-12">
-        <header className="mb-10">
-          <p className="text-sm font-medium uppercase tracking-widest text-amber-400">
-            RestFood · Module 1
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold">Foundation is running</h1>
-          <p className="mt-2 text-neutral-400">
-            Vite + React + Tailwind client talking to the Express API.
-          </p>
-        </header>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
 
-        <section className="mb-8 rounded-xl border border-neutral-800 bg-neutral-900 p-5">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-400">API status</h2>
-          {error && <p className="mt-3 text-red-400">{error}</p>}
-          {!health && !error && <p className="mt-3 text-neutral-500">Checking…</p>}
-          {health && (
-            <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-              <dt className="text-neutral-500">Service</dt>
-              <dd>{health.service}</dd>
-              <dt className="text-neutral-500">Database</dt>
-              <dd className={health.database === 'up' ? 'text-emerald-400' : 'text-red-400'}>
-                {health.database}
-              </dd>
-              <dt className="text-neutral-500">Checked at</dt>
-              <dd>{new Date(health.timestamp).toLocaleTimeString()}</dd>
-            </dl>
-          )}
-        </section>
+          {/* Any signed-in staff member: "/" forwards to their own dashboard. */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<RoleHome />} />
+          </Route>
 
-        <section className="rounded-xl border border-neutral-800 bg-neutral-900 p-5">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-400">
-            Seeded menu
-          </h2>
-          {menu.length === 0 && <p className="mt-3 text-neutral-500">No menu loaded yet.</p>}
-          <div className="mt-4 space-y-6">
-            {menu.map((category) => (
-              <div key={category.id}>
-                <h3 className="font-medium text-amber-300">{category.name}</h3>
-                <ul className="mt-2 divide-y divide-neutral-800">
-                  {category.items.map((item) => (
-                    <li key={item.id} className="flex items-baseline justify-between gap-4 py-2">
-                      <span>
-                        <span className="block">{item.name}</span>
-                        {item.description && (
-                          <span className="block text-xs text-neutral-500">{item.description}</span>
-                        )}
-                      </span>
-                      <span className="font-mono text-sm text-neutral-300">৳{item.price}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-    </main>
+          <Route element={<ProtectedRoute allow={['ADMIN']} />}>
+            <Route path="/admin" element={<AdminOverview />} />
+            <Route path="/admin/staff" element={<StaffPage />} />
+            <Route path="/admin/tables" element={<TablesPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allow={['RECEPTIONIST']} />}>
+            <Route path="/reception" element={<ReceptionDashboard />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allow={['CHEF']} />}>
+            <Route path="/kitchen" element={<ChefDashboard />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allow={['HELPER']} />}>
+            <Route path="/helper" element={<HelperDashboard />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

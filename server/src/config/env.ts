@@ -6,6 +6,11 @@ import { z } from 'zod';
  * once at boot. If something is missing the process fails fast with a readable
  * message instead of throwing a random error on the first request.
  */
+const booleanish = z
+  .string()
+  .default('true')
+  .transform((value) => value === 'true' || value === '1' || value === 'TRUE');
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
@@ -27,9 +32,28 @@ const envSchema = z.object({
         .filter(Boolean),
     ),
 
+  // ── Auth / session ──────────────────────────────────────────────
+  /** How long a staff login stays valid before it must be renewed. */
+  SESSION_TTL_HOURS: z.coerce.number().int().positive().max(24 * 30).default(12),
+  /**
+   * Marks the session cookie `Secure`. Keep it true; set to false only for a
+   * local http:// setup on a machine that refuses Secure cookies.
+   * (localhost is treated as a trustworthy origin by Chrome/Firefox/Edge.)
+   */
+  COOKIE_SECURE: booleanish,
+  /** Optional cookie domain for cross-subdomain deployments (e.g. ".restfood.app"). */
+  COOKIE_DOMAIN: z.string().min(1).optional(),
+
+  // ── Table QR ────────────────────────────────────────────────────
+  /** Base URL the QR code points at. The server appends `?token=<qrToken>`. */
+  PUBLIC_SCAN_URL: z.string().url().default('http://localhost:5173/scan'),
+
+  // ── Rate limiting ───────────────────────────────────────────────
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
+  /** Login attempts allowed per window, per IP. */
+  LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
 });
 
 const parsed = envSchema.safeParse(process.env);
