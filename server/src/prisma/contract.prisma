@@ -167,8 +167,11 @@ model MenuItem {
   description String?
   price       Decimal(as: string, precision: 10, scale: 2)
   imageUrl    String?
+  // false = "sold out" — staff toggle this from the reception and kitchen screens.
   isAvailable Boolean  @default(true)
   sortOrder   Int      @default(0)
+  // Soft delete. An item that appears in any order is never hard-deleted.
+  archivedAt  DateTime?
 
   orderItems OrderItem[]
 
@@ -176,6 +179,27 @@ model MenuItem {
   updatedAt temporal.UpdatedAt
 
   @@index([categoryId, isAvailable])
+  @@index([archivedAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// RestaurantInfo — the single row that powers the public restaurant page
+// and the customer header. Edited by an admin.
+// ─────────────────────────────────────────────────────────────
+
+model RestaurantInfo {
+  id           Uuid   @id @onCreate(uuid(7))
+  name         String @default("RestFood")
+  logoUrl      String?
+  about        String?
+  address      String?
+  phone        String?
+  openingHours String?
+  // JSON object, e.g. { "facebook": "...", "instagram": "...", "website": "..." }
+  socialLinks  Json?
+
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
 }
 
 // ─────────────────────────────────────────────────────────────

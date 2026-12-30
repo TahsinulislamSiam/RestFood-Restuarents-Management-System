@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { HOME_BY_ROLE, useAuth } from '../auth/AuthContext';
+import SoldOutBoard from './staff/SoldOutBoard';
 
 /** Sends a signed-in user to the dashboard that belongs to their role. */
 export function RoleHome() {
@@ -29,20 +30,18 @@ function Placeholder({ title, blurb, bullets }: { title: string; blurb: string; 
 
 export function ReceptionDashboard() {
   return (
-    <Placeholder
+    <SoldOutBoard
       title="Reception"
-      blurb="Orders grouped by table, waiting to be sent to the kitchen."
-      bullets={['Paid orders appear here automatically', 'Send a table order to the chef with one click']}
+      blurb="Mark dishes sold out while service is running. Order queues arrive in the next module."
     />
   );
 }
 
 export function ChefDashboard() {
   return (
-    <Placeholder
-      title="Kitchen queue"
-      blurb="Only paid orders sent by reception reach this screen."
-      bullets={['Tickets in the order they were sent', 'Mark a ticket as ready for the helper']}
+    <SoldOutBoard
+      title="Kitchen"
+      blurb="Flip anything you have run out of. Tickets sent by reception arrive in the next module."
     />
   );
 }

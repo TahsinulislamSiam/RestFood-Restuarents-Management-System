@@ -206,3 +206,5 @@ main().catch((error) => {
   console.error('\nTest run crashed:', error);
   process.exitCode = 1;
 });
+
+export {};

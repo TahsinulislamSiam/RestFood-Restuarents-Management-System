@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'749459d32ca4d2d9f6868200cdc81896e7eb4d91096ac3e3c072977af586a995'>;
+  StorageHashBase<'3585b5430433a9cdb5a32fc4fd5080ec757ffdc7abc0e9d336fcb8a96f67cf8b'>;
 export type ExecutionHash =
-  ExecutionHashBase<'8ab59df882594db32302a99d2fa5839d324e8c6d44404ce081e89352ebee037d'>;
+  ExecutionHashBase<'f548a85df8922e5d3231755a804e0ab7bffaa3a90e625914d10dcaca65033f2a'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -430,6 +430,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'order' | 'session' | 'table';
   };
   export type public_MenuItem = {
+    archivedAt: FieldOutputTypes['public']['MenuItem']['archivedAt'];
     categoryId: FieldOutputTypes['public']['MenuItem']['categoryId'];
     createdAt: FieldOutputTypes['public']['MenuItem']['createdAt'];
     description: FieldOutputTypes['public']['MenuItem']['description'];
@@ -512,6 +513,19 @@ export namespace Models {
     order: public_Order;
     readonly [RelationKeys]?: 'collectedByStaff' | 'order';
   };
+  export type public_RestaurantInfo = {
+    about: FieldOutputTypes['public']['RestaurantInfo']['about'];
+    address: FieldOutputTypes['public']['RestaurantInfo']['address'];
+    createdAt: FieldOutputTypes['public']['RestaurantInfo']['createdAt'];
+    id: FieldOutputTypes['public']['RestaurantInfo']['id'];
+    logoUrl: FieldOutputTypes['public']['RestaurantInfo']['logoUrl'];
+    name: FieldOutputTypes['public']['RestaurantInfo']['name'];
+    openingHours: FieldOutputTypes['public']['RestaurantInfo']['openingHours'];
+    phone: FieldOutputTypes['public']['RestaurantInfo']['phone'];
+    socialLinks: FieldOutputTypes['public']['RestaurantInfo']['socialLinks'];
+    updatedAt: FieldOutputTypes['public']['RestaurantInfo']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Staff = {
     createdAt: FieldOutputTypes['public']['Staff']['createdAt'];
     email: FieldOutputTypes['public']['Staff']['email'];
@@ -582,6 +596,7 @@ export declare const models: {
     Order: Models.public_Order;
     OrderItem: Models.public_OrderItem;
     Payment: Models.public_Payment;
+    RestaurantInfo: Models.public_RestaurantInfo;
     Staff: Models.public_Staff;
     StaffSession: Models.public_StaffSession;
     Table: Models.public_Table;
@@ -780,6 +795,13 @@ type ContractBase = Omit<
             };
             readonly MenuItem: {
               columns: {
+                readonly archivedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly categoryId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -855,6 +877,12 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'MenuItem_archivedAt_idx_5fc66e5b';
+                  readonly prefix: 'MenuItem_archivedAt_idx';
+                  readonly columns: readonly ['archivedAt'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'MenuItem_categoryId_idx_15c304f2';
                   readonly prefix: 'MenuItem_categoryId_idx';
@@ -1356,6 +1384,80 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly RestaurantInfo: {
+              columns: {
+                readonly about: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly address: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly logoUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'RestFood'>;
+                  };
+                  readonly many: false;
+                };
+                readonly openingHours: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly socialLinks: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Staff: {
               columns: {
                 readonly createdAt: {
@@ -1740,6 +1842,10 @@ type ContractBase = Omit<
     readonly Order: { readonly namespace: 'public' & NamespaceId; readonly model: 'Order' };
     readonly OrderItem: { readonly namespace: 'public' & NamespaceId; readonly model: 'OrderItem' };
     readonly Payment: { readonly namespace: 'public' & NamespaceId; readonly model: 'Payment' };
+    readonly RestaurantInfo: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RestaurantInfo';
+    };
     readonly Staff: { readonly namespace: 'public' & NamespaceId; readonly model: 'Staff' };
     readonly StaffSession: {
       readonly namespace: 'public' & NamespaceId;
@@ -1919,6 +2025,14 @@ type ContractBase = Omit<
           };
           readonly MenuItem: {
             readonly fields: {
+              readonly archivedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly categoryId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -2001,6 +2115,7 @@ type ContractBase = Omit<
               readonly table: 'MenuItem';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly archivedAt: { readonly column: 'archivedAt' };
                 readonly categoryId: { readonly column: 'categoryId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
@@ -2457,6 +2572,75 @@ type ContractBase = Omit<
                 readonly orderId: { readonly column: 'orderId' };
                 readonly paidAt: { readonly column: 'paidAt' };
                 readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly RestaurantInfo: {
+            readonly fields: {
+              readonly about: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly address: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly logoUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly openingHours: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly socialLinks: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'RestaurantInfo';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly about: { readonly column: 'about' };
+                readonly address: { readonly column: 'address' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly logoUrl: { readonly column: 'logoUrl' };
+                readonly name: { readonly column: 'name' };
+                readonly openingHours: { readonly column: 'openingHours' };
+                readonly phone: { readonly column: 'phone' };
+                readonly socialLinks: { readonly column: 'socialLinks' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -3193,6 +3377,43 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Payment';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'RestaurantInfo';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RestaurantInfo';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'RestaurantInfo';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

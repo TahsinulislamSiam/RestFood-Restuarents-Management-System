@@ -44,6 +44,14 @@ const envSchema = z.object({
   /** Optional cookie domain for cross-subdomain deployments (e.g. ".restfood.app"). */
   COOKIE_DOMAIN: z.string().min(1).optional(),
 
+  // ── Uploads ─────────────
+  /** Absolute base URL the API is reachable at; used to build file URLs. */
+  PUBLIC_API_URL: z.string().url().default('http://localhost:4000'),
+  /** Where uploaded images are written (local storage driver). */
+  UPLOAD_DIR: z.string().min(1).default('uploads'),
+  /** Hard limit for a single image upload, in bytes. */
+  UPLOAD_MAX_BYTES: z.coerce.number().int().positive().max(10 * 1024 * 1024).default(2 * 1024 * 1024),
+
   // ── Table QR ────────────────────────────────────────────────────
   /** Base URL the QR code points at. The server appends `?token=<qrToken>`. */
   PUBLIC_SCAN_URL: z.string().url().default('http://localhost:5173/scan'),

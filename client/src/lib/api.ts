@@ -48,9 +48,68 @@ export function readCsrfCookie(): string | null {
   return match ? decodeURIComponent(match.slice('rf_csrf='.length)) : null;
 }
 
+export type PublicMenuItem = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: string;
+  imageUrl: string | null;
+  isAvailable: boolean;
+};
+
+export type PublicCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  items: PublicMenuItem[];
+};
+
+export type RestaurantInfo = {
+  name: string;
+  logoUrl: string | null;
+  about: string | null;
+  address: string | null;
+  phone: string | null;
+  openingHours: string | null;
+  socialLinks: Record<string, string> | null;
+};
+
+export type AdminCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+  itemCount?: number;
+};
+
+export type AdminMenuItem = {
+  id: string;
+  categoryId: string;
+  name: string;
+  description: string | null;
+  price: string;
+  imageUrl: string | null;
+  isAvailable: boolean;
+  sortOrder: number;
+  archivedAt: string | null;
+};
+
+export type StaffMenuItem = {
+  id: string;
+  name: string;
+  price: string;
+  imageUrl: string | null;
+  isAvailable: boolean;
+  categoryId: string;
+  categoryName: string;
+  categoryIsActive: boolean;
+};
+
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
+  form?: FormData;
   query?: Record<string, string | number | undefined>;
 };
 
@@ -58,7 +117,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const method = options.method ?? 'GET';
   const headers: Record<string, string> = {};
 
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.body !== undefined && !options.form) headers['Content-Type'] = 'application/json';
   if (method !== 'GET') {
     const csrf = readCsrfCookie();
     if (csrf) headers['X-CSRF-Token'] = csrf;
@@ -78,7 +137,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     method,
     headers,
     credentials: 'include',
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body: options.form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
   });
 
   let payload: any = null;
@@ -136,6 +195,85 @@ export const api = {
     request<TableRow>(`/admin/tables/${id}`, { method: 'PATCH', body: input }),
 
   regenerateQr: (id: string) => request<TableRow>(`/admin/tables/${id}/qr/regenerate`, { method: 'POST' }),
+
+  // ── public (no auth) ─────────────────────────────────────────
+  publicMenu: () => request<PublicCategory[]>('/public/menu'),
+  publicRestaurant: () => request<RestaurantInfo>('/public/restaurant'),
+
+  // ── admin: categories ────────────────────────────────────────
+  listCategories: () => request<AdminCategory[]>('/admin/categories'),
+
+  createCategory: (input: { name: string; slug?: string }) =>
+    request<AdminCategory>('/admin/categories', { method: 'POST', body: input }),
+
+  updateCategory: (id: string, input: { name?: string; slug?: string; isActive?: boolean; sortOrder?: number }) =>
+    request<AdminCategory>(`/admin/categories/${id}`, { method: 'PATCH', body: input }),
+
+  reorderCategories: (ids: string[]) =>
+    request<AdminCategory[]>('/admin/categories/reorder', { method: 'POST', body: { ids } }),
+
+  // ── admin: menu items ────────────────────────────────────────
+  listMenuItems: (params?: { categoryId?: string; includeArchived?: boolean }) =>
+    request<AdminMenuItem[]>('/admin/menu-items', {
+      query: {
+        categoryId: params?.categoryId,
+        includeArchived: params?.includeArchived ? '1' : undefined,
+      },
+    }),
+
+  createMenuItem: (input: {
+    name: string;
+    description?: string;
+    price: string;
+    categoryId: string;
+    imageUrl?: string;
+    isAvailable?: boolean;
+  }) => request<AdminMenuItem>('/admin/menu-items', { method: 'POST', body: input }),
+
+  updateMenuItem: (
+    id: string,
+    input: {
+      name?: string;
+      description?: string | null;
+      price?: string;
+      categoryId?: string;
+      imageUrl?: string | null;
+      isAvailable?: boolean;
+    },
+  ) => request<AdminMenuItem>(`/admin/menu-items/${id}`, { method: 'PATCH', body: input }),
+
+  deleteMenuItem: (id: string) =>
+    request<{ id: string; archived: boolean; deleted: boolean }>(`/admin/menu-items/${id}`, { method: 'DELETE' }),
+
+  restoreMenuItem: (id: string) =>
+    request<AdminMenuItem>(`/admin/menu-items/${id}/restore`, { method: 'POST' }),
+
+  uploadImage: (file: File) => {
+    const form = new FormData();
+    form.append('image', file);
+    return request<{ key: string; url: string }>('/admin/uploads/image', { method: 'POST', form });
+  },
+
+  // ── admin: restaurant info ───────────────────────────────────
+  getRestaurant: () => request<RestaurantInfo>('/admin/restaurant'),
+
+  updateRestaurant: (input: Partial<Omit<RestaurantInfo, 'logoUrl'>> & { logoUrl?: string | null }) =>
+    request<RestaurantInfo>('/admin/restaurant', { method: 'PATCH', body: input }),
+
+  uploadLogo: (file: File) => {
+    const form = new FormData();
+    form.append('image', file);
+    return request<RestaurantInfo>('/admin/restaurant/logo', { method: 'POST', form });
+  },
+
+  // ── staff: sold-out toggle ───────────────────────────────────
+  listStaffMenuItems: () => request<StaffMenuItem[]>('/staff/menu-items'),
+
+  setItemAvailability: (id: string, isAvailable: boolean) =>
+    request<{ id: string; isAvailable: boolean }>(`/staff/menu-items/${id}/availability`, {
+      method: 'PATCH',
+      body: { isAvailable },
+    }),
 };
 
 /** Fetches a table's QR image as a Blob (the endpoint needs the session cookie). */

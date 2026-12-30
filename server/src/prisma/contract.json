@@ -28,6 +28,10 @@
       "model": "Payment",
       "namespace": "public"
     },
+    "RestaurantInfo": {
+      "model": "RestaurantInfo",
+      "namespace": "public"
+    },
     "Staff": {
       "model": "Staff",
       "namespace": "public"
@@ -403,6 +407,16 @@
           },
           "MenuItem": {
             "fields": {
+              "archivedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "categoryId": {
                 "nullable": false,
                 "type": {
@@ -519,6 +533,9 @@
             },
             "storage": {
               "fields": {
+                "archivedAt": {
+                  "column": "archivedAt"
+                },
                 "categoryId": {
                   "column": "categoryId"
                 },
@@ -1253,6 +1270,123 @@
               },
               "namespaceId": "public",
               "table": "Payment"
+            }
+          },
+          "RestaurantInfo": {
+            "fields": {
+              "about": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "address": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "logoUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "openingHours": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "socialLinks": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "about": {
+                  "column": "about"
+                },
+                "address": {
+                  "column": "address"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "logoUrl": {
+                  "column": "logoUrl"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "openingHours": {
+                  "column": "openingHours"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "socialLinks": {
+                  "column": "socialLinks"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "RestaurantInfo"
             }
           },
           "Staff": {
@@ -2115,6 +2249,14 @@
             },
             "MenuItem": {
               "columns": {
+                "archivedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "categoryId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -2207,6 +2349,14 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "archivedAt"
+                  ],
+                  "name": "MenuItem_archivedAt_idx_5fc66e5b",
+                  "prefix": "MenuItem_archivedAt_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "categoryId"
@@ -2858,6 +3008,78 @@
                 }
               ]
             },
+            "RestaurantInfo": {
+              "columns": {
+                "about": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "logoUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "RestFood"
+                  },
+                  "nullable": false
+                },
+                "openingHours": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "socialLinks": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Staff": {
               "checks": [
                 {
@@ -3333,10 +3555,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "749459d32ca4d2d9f6868200cdc81896e7eb4d91096ac3e3c072977af586a995"
+    "storageHash": "3585b5430433a9cdb5a32fc4fd5080ec757ffdc7abc0e9d336fcb8a96f67cf8b"
   },
   "execution": {
-    "executionHash": "8ab59df882594db32302a99d2fa5839d324e8c6d44404ce081e89352ebee037d",
+    "executionHash": "f548a85df8922e5d3231755a804e0ab7bffaa3a90e625914d10dcaca65033f2a",
     "mutations": {
       "defaults": [
         {
@@ -3611,6 +3833,52 @@
           },
           "ref": {
             "entry": "Payment",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "RestaurantInfo",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "RestaurantInfo",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "RestaurantInfo",
             "field": "updatedAt",
             "namespace": "public"
           }

@@ -4,8 +4,12 @@ import ProtectedRoute from './auth/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import { ChefDashboard, HelperDashboard, ReceptionDashboard, RoleHome } from './pages/Dashboards';
 import AdminOverview from './pages/admin/AdminOverview';
+import CategoriesPage from './pages/admin/CategoriesPage';
+import MenuItemsPage from './pages/admin/MenuItemsPage';
+import RestaurantPage from './pages/admin/RestaurantPage';
 import StaffPage from './pages/admin/StaffPage';
 import TablesPage from './pages/admin/TablesPage';
+import PublicHome from './pages/public/PublicHome';
 
 function NotFound() {
   return (
@@ -26,15 +30,20 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          {/* Public restaurant page: info + menu browsing (no auth). */}
+          <Route path="/" element={<PublicHome />} />
           <Route path="/login" element={<LoginPage />} />
 
-          {/* Any signed-in staff member: "/" forwards to their own dashboard. */}
+          {/* Signed-in staff: send them to the dashboard for their role. */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<RoleHome />} />
+            <Route path="/dashboard" element={<RoleHome />} />
           </Route>
 
           <Route element={<ProtectedRoute allow={['ADMIN']} />}>
             <Route path="/admin" element={<AdminOverview />} />
+            <Route path="/admin/categories" element={<CategoriesPage />} />
+            <Route path="/admin/menu" element={<MenuItemsPage />} />
+            <Route path="/admin/restaurant" element={<RestaurantPage />} />
             <Route path="/admin/staff" element={<StaffPage />} />
             <Route path="/admin/tables" element={<TablesPage />} />
           </Route>

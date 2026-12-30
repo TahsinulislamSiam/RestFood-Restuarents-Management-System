@@ -7,11 +7,14 @@ type NavItem = { to: string; label: string };
 const NAV_BY_ROLE: Record<string, NavItem[]> = {
   ADMIN: [
     { to: '/admin', label: 'Overview' },
+    { to: '/admin/categories', label: 'Categories' },
+    { to: '/admin/menu', label: 'Menu items' },
+    { to: '/admin/restaurant', label: 'Restaurant info' },
     { to: '/admin/staff', label: 'Staff' },
     { to: '/admin/tables', label: 'Tables & QR' },
   ],
-  RECEPTIONIST: [{ to: '/reception', label: 'Orders by table' }],
-  CHEF: [{ to: '/kitchen', label: 'Kitchen queue' }],
+  RECEPTIONIST: [{ to: '/reception', label: 'Sold out board' }],
+  CHEF: [{ to: '/kitchen', label: 'Sold out board' }],
   HELPER: [{ to: '/helper', label: 'Deliveries' }],
 };
 

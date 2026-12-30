@@ -8,6 +8,7 @@ import { AppError } from './lib/errors.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { apiRouter } from './routes/index.js';
+import { uploadRoot } from './services/storage.service.js';
 
 export function createApp(): Express {
   const app = express();
@@ -47,6 +48,22 @@ export function createApp(): Express {
   app.use(cookieParser());
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+
+  // Uploaded images live here. Files are static and immutable once written
+  // (the name contains a random UUID), so they can be cached aggressively.
+  app.use(
+    '/uploads',
+    express.static(uploadRoot, {
+      index: false,
+      dotfiles: 'deny',
+      fallthrough: false,
+      maxAge: '7d',
+      setHeaders: (res) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      },
+    }),
+  );
 
   app.get('/', (_req, res) => {
     res.json({ success: true, data: { name: 'RestFood API', version: 'v1', docs: '/api/v1/health' } });

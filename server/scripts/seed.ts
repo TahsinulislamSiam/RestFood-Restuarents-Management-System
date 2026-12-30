@@ -158,6 +158,20 @@ async function main() {
   }
   console.log(`  menu: ${menu.length} categories, ${menuItemCount} items`);
 
+  // ── Restaurant information (public page header) ───────────────────────────
+  const existingInfo = await db.orm.public.RestaurantInfo.first();
+  if (!existingInfo) {
+    await db.orm.public.RestaurantInfo.create({
+      name: 'RestFood',
+      about: 'Fresh local food, ordered straight from your table.',
+      address: 'House 12, Road 5, Dhanmondi, Dhaka',
+      phone: '+8801700000000',
+      openingHours: 'Every day 10:00 – 23:00',
+      socialLinks: { facebook: 'https://facebook.com/restfood', website: 'https://restfood.example' },
+    });
+    console.log('  restaurant info: created');
+  }
+
   // ── Demo order on table T1 (paid, waiting for the receptionist) ──────────
   const table = await db.orm.public.Table.where({ number: 'T1' }).first();
   const existingSession = table

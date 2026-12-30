@@ -15,6 +15,7 @@
     "seed": "npm --prefix server run seed",
     "typecheck": "npm --prefix server run typecheck",
     "install:all": "npm --prefix server install && npm --prefix client install",
-    "test:module2": "npm --prefix server exec -- tsx scripts/test-module2.ts"
+    "test:module2": "npm --prefix server run test:module2",
+    "test:module3": "npm --prefix server run test:module3"
   }
 }

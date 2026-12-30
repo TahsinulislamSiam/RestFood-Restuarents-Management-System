@@ -273,3 +273,80 @@ Seeded logins (dev only, password `RestFood@123`):
 * deactivated chef: existing cookie → **401** on `/auth/me` and `/admin/staff`, and login → **401**
 * QR png/svg download works; regenerating produces a different image
 * logout → next `/auth/me` is **401**
+
+---
+
+# Module 3 — Menu, categories, restaurant info & uploads
+
+## Backend
+
+| Endpoint | Who | Purpose |
+|---|---|---|
+| `GET/POST /api/v1/admin/categories` | ADMIN | List (incl. hidden) / create |
+| `PATCH /api/v1/admin/categories/:id` | ADMIN | Rename, re-slug, hide/show |
+| `POST /api/v1/admin/categories/reorder` | ADMIN | `{ ids: [...] }` sets display order |
+| `GET/POST /api/v1/admin/menu-items` | ADMIN | List (`?categoryId=`, `?includeArchived=1`) / create |
+| `PATCH /api/v1/admin/menu-items/:id` | ADMIN | Name, description, price, image, category, availability |
+| `DELETE /api/v1/admin/menu-items/:id` | ADMIN | **Archives** if the item appears in any order, deletes only never-ordered items |
+| `POST /api/v1/admin/menu-items/:id/restore` | ADMIN | Bring an archived item back |
+| `POST /api/v1/admin/uploads/image` | ADMIN | Multipart `image` → `{ key, url }` |
+| `GET/PATCH /api/v1/admin/restaurant` | ADMIN | Read / edit name, about, address, phone, hours, social links |
+| `POST /api/v1/admin/restaurant/logo` | ADMIN | Multipart `image` → sets the logo |
+| `GET /api/v1/staff/menu-items` | ADMIN, RECEPTIONIST, CHEF | Flat list for the sold-out board |
+| `PATCH /api/v1/staff/menu-items/:id/availability` | ADMIN, RECEPTIONIST, CHEF | Toggle sold out / available |
+| `GET /api/v1/public/menu` | public | Customer menu — only customer fields |
+| `GET /api/v1/public/restaurant` | public | Restaurant information |
+| `GET /api/v1/menu` | public | Module 1 alias of `/public/menu` |
+
+### Upload rules
+* `multer` memory storage, 1 file, field name `image`, max **2 MB** (`UPLOAD_MAX_BYTES`).
+* The MIME type is checked first, then the **real bytes** (magic numbers) — a PNG
+  header or a real JPEG/WebP only. SVG and any text/HTML payload is rejected with
+  `415 UNSUPPORTED_MEDIA_TYPE`, even when renamed to `.png` with a fake MIME type.
+* Stored name: `uploads/<folder>/<uuid>.<ext>` — the client's filename is never used,
+  so uploads cannot overwrite files or choose their own path.
+* All file access goes through `StorageService` (`server/src/services/storage.service.ts`).
+  Swap `LocalStorageService` for an S3/R2 implementation later; routes stay unchanged.
+* Files are served from `/uploads` with `X-Content-Type-Options: nosniff` and a 7-day cache.
+
+### Schema change (migration `20261229T1430_menu_and_restaurant_info`)
+* `MenuItem.archivedAt` (+ index) — soft delete.
+* New `RestaurantInfo` singleton row (name, logoUrl, about, address, phone,
+  openingHours, socialLinks JSON).
+
+## Frontend
+
+| Route | Screen |
+|---|---|
+| `/` | Public restaurant page: info, hours, socials + menu with search and category chips |
+| `/admin/categories` | Create, rename, hide/show, reorder (▲▼) |
+| `/admin/menu` | Create/edit items, image upload, sold-out flag, archive/restore |
+| `/admin/restaurant` | Name, logo, about, address, phone, hours, social links |
+| `/reception`, `/kitchen` | Sold-out board (one-tap toggle per item) |
+
+Every screen has loading, empty and error states (`components/States.tsx`).
+
+## Commands
+
+```bash
+npm run contract:emit      # already applied
+npm run db:migrate         # already applied (menu_and_restaurant_info)
+npm run server
+npm run client
+npm run test:module3       # 48 assertions, server must be running
+```
+
+## Module 3 verification — 48 passed, 0 failed
+
+* **Role permissions** — anon → 401; RECEPTIONIST and CHEF cannot create categories,
+  items, upload files or edit restaurant info (403); HELPER cannot toggle availability (403);
+  reception and chef can toggle availability (200).
+* **Invalid prices** — `-5`, `0`, `12.345`, `abc`, `999999999999`, `1e5` all return
+  `400 VALIDATION_ERROR`; `"199.50"` is stored as-is and `250` normalises to `"250.00"`.
+* **Unsafe uploads** — SVG (`image/svg+xml`) → 415; SVG renamed `.png` → 415; plain text
+  renamed `.png` → 415; 3 MB file → 413; real PNG → 201 with a UUID filename and served back.
+* Archive instead of delete: an item used in the seeded demo order is archived
+  (`archivedAt` set), disappears from the public menu, and can be restored; an unused
+  item is deleted outright.
+* Public menu exposes only `id`, `name`, `slug`, `items[]` and per item `id`, `name`,
+  `description`, `price`, `imageUrl`, `isAvailable`.

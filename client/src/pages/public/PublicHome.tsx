@@ -1,0 +1,229 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api, ApiError, type PublicCategory, type RestaurantInfo } from '../../lib/api';
+import { EmptyState, ErrorBanner, Loading } from '../../components/States';
+
+function formatPrice(price: string) {
+  return `৳${price}`;
+}
+
+export default function PublicHome() {
+  const [info, setInfo] = useState<RestaurantInfo | null>(null);
+  const [menu, setMenu] = useState<PublicCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+    try {
+      const [restaurant, categories] = await Promise.all([api.publicRestaurant(), api.publicMenu()]);
+      setInfo(restaurant);
+      setMenu(categories);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not load the restaurant. Check your connection.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const visible = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return menu
+      .filter((category) => activeCategory === 'all' || category.id === activeCategory)
+      .map((category) => ({
+        ...category,
+        items: category.items.filter((item) => {
+          if (!query) return true;
+          return (
+            item.name.toLowerCase().includes(query) ||
+            (item.description ?? '').toLowerCase().includes(query)
+          );
+        }),
+      }))
+      .filter((category) => category.items.length > 0);
+  }, [menu, search, activeCategory]);
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+      <div className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6">
+        {/* Restaurant header */}
+        <header className="flex items-start gap-4">
+          {info?.logoUrl ? (
+            <img
+              src={info.logoUrl}
+              alt=""
+              className="h-14 w-14 shrink-0 rounded-2xl border border-neutral-800 bg-neutral-900 object-cover"
+            />
+          ) : (
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-amber-500 font-bold text-neutral-950">
+              RF
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-semibold">{info?.name ?? 'Loading…'}</h1>
+            {info?.about && <p className="mt-1 text-sm text-neutral-400">{info.about}</p>}
+          </div>
+        </header>
+
+        {info && (
+          <dl className="mt-5 grid gap-2 text-sm text-neutral-400 sm:grid-cols-2">
+            {info.address && (
+              <div className="flex gap-2">
+                <dt className="text-neutral-500">Address</dt>
+                <dd className="text-neutral-300">{info.address}</dd>
+              </div>
+            )}
+            {info.phone && (
+              <div className="flex gap-2">
+                <dt className="text-neutral-500">Phone</dt>
+                <dd>
+                  <a href={`tel:${info.phone}`} className="text-amber-400 underline-offset-4 hover:underline">
+                    {info.phone}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {info.openingHours && (
+              <div className="flex gap-2 sm:col-span-2">
+                <dt className="text-neutral-500">Hours</dt>
+                <dd className="text-neutral-300">{info.openingHours}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+
+        {info?.socialLinks && Object.keys(info.socialLinks).length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-2 text-xs">
+            {Object.entries(info.socialLinks).map(([name, url]) => (
+              <li key={name}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="rounded-full border border-neutral-800 px-3 py-1 text-neutral-300 transition hover:border-amber-500 hover:text-amber-300"
+                >
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Menu */}
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold">Menu</h2>
+
+          <div className="sticky top-0 z-10 -mx-4 mt-3 bg-neutral-950/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search dishes…"
+              aria-label="Search the menu"
+              className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm outline-none placeholder:text-neutral-500 focus:border-amber-500"
+            />
+
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              <button
+                type="button"
+                onClick={() => setActiveCategory('all')}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                  activeCategory === 'all'
+                    ? 'bg-amber-500 text-neutral-950'
+                    : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
+                }`}
+              >
+                All
+              </button>
+              {menu.map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setActiveCategory(category.id)}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                    activeCategory === category.id
+                      ? 'bg-amber-500 text-neutral-950'
+                      : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
+                  }`}
+                >
+                  {category.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {error && <ErrorBanner message={error} onRetry={() => void load()} />}
+          {loading && <Loading label="Loading the menu…" />}
+
+          {!loading && !error && visible.length === 0 && (
+            <EmptyState
+              title={search ? `No dishes match “${search}”` : 'The menu is empty'}
+              hint={search ? 'Try a different word or clear the search.' : 'Check back soon.'}
+            />
+          )}
+
+          <div className="mt-4 space-y-8">
+            {visible.map((category) => (
+              <div key={category.id}>
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-amber-400">{category.name}</h3>
+                <ul className="mt-3 space-y-3">
+                  {category.items.map((item) => (
+                    <li
+                      key={item.id}
+                      className={`flex gap-3 rounded-2xl border border-neutral-800 bg-neutral-900 p-3 ${
+                        item.isAvailable ? '' : 'opacity-60'
+                      }`}
+                    >
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt=""
+                          loading="lazy"
+                          className="h-20 w-20 shrink-0 rounded-xl bg-neutral-800 object-cover"
+                        />
+                      ) : (
+                        <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-neutral-800 text-xs text-neutral-600">
+                          no image
+                        </div>
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-medium">{item.name}</p>
+                          <p className="shrink-0 font-mono text-sm text-neutral-200">{formatPrice(item.price)}</p>
+                        </div>
+                        {item.description && (
+                          <p className="mt-1 line-clamp-2 text-xs text-neutral-400">{item.description}</p>
+                        )}
+                        {!item.isAvailable && (
+                          <span className="mt-2 inline-block rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300">
+                            Sold out
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <footer className="mt-14 border-t border-neutral-900 pt-6 text-xs text-neutral-500">
+          <p>Scan the QR code on your table to order — no waiter needed.</p>
+          <Link to="/login" className="mt-2 inline-block text-neutral-400 underline-offset-4 hover:underline">
+            Staff sign in
+          </Link>
+        </footer>
+      </div>
+    </div>
+  );
+}
