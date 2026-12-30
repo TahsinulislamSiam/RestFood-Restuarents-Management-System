@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { authLimiter } from '../middleware/rateLimit.js';
 import { adminCategoriesRouter } from './admin/categories.routes.js';
 import { adminMenuItemsRouter } from './admin/menu-items.routes.js';
 import { adminRestaurantRouter } from './admin/restaurant.routes.js';
@@ -7,6 +6,7 @@ import { adminStaffRouter } from './admin/staff.routes.js';
 import { adminTablesRouter } from './admin/tables.routes.js';
 import { adminUploadsRouter } from './admin/uploads.routes.js';
 import { authRouter } from './auth.routes.js';
+import { customerRouter } from './customer.routes.js';
 import { healthRouter } from './health.routes.js';
 import { menuRouter } from './menu.routes.js';
 import { publicRouter } from './public.routes.js';
@@ -16,9 +16,15 @@ export const apiRouter = Router();
 
 apiRouter.use('/health', healthRouter);
 
-// Public, customer-facing reads. The tighter limiter guards QR token probing.
-apiRouter.use('/public', authLimiter, publicRouter);
-apiRouter.use('/menu', authLimiter, menuRouter);
+// Customer table sessions + ordering (cookie-based, CSRF-protected per session).
+// Mounted before /public so its routes use their own rate limiters.
+apiRouter.use('/public/session', customerRouter);
+
+// Public, customer-facing reads (menu + restaurant info). These are plain
+// reads with no secret in them — the global apiLimiter is enough. The tighter
+// authLimiter is reserved for routes that accept a secret (QR scan / session).
+apiRouter.use('/public', publicRouter);
+apiRouter.use('/menu', menuRouter);
 
 // Staff authentication (login has its own, stricter limiter inside the router).
 apiRouter.use('/auth', authRouter);

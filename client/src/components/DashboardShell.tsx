@@ -41,7 +41,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-10 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
           <Link to="/" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-500 text-sm font-bold text-neutral-950">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-yellow-500 text-sm font-bold text-neutral-950">
               RF
             </span>
             <span className="font-semibold tracking-tight">RestFood</span>
@@ -50,7 +50,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-4 text-sm">
             <div className="text-right">
               <div className="font-medium">{staff?.name}</div>
-              <div className="text-xs uppercase tracking-wide text-amber-400">
+              <div className="text-xs uppercase tracking-wide text-yellow-400">
                 {staff ? (ROLE_LABEL[staff.role] ?? staff.role) : ''}
               </div>
             </div>
@@ -75,7 +75,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               className={({ isActive }) =>
                 `rounded-lg px-3 py-2 text-sm font-medium transition ${
                   isActive
-                    ? 'bg-amber-500/15 text-amber-300'
+                    ? 'bg-yellow-500/15 text-yellow-300'
                     : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-200'
                 }`
               }

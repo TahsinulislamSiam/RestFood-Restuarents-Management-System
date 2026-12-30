@@ -55,6 +55,8 @@ const envSchema = z.object({
   // ── Table QR ────────────────────────────────────────────────────
   /** Base URL the QR code points at. The server appends `?token=<qrToken>`. */
   PUBLIC_SCAN_URL: z.string().url().default('http://localhost:5173/scan'),
+  /** How long a customer's scanned-table session stays valid. */
+  GUEST_SESSION_TTL_HOURS: z.coerce.number().positive().max(24).default(3),
 
   // ── Rate limiting ───────────────────────────────────────────────
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
@@ -62,6 +64,10 @@ const envSchema = z.object({
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   /** Login attempts allowed per window, per IP. */
   LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+  /** New table sessions (QR scans) allowed per window, per IP. */
+  GUEST_SESSION_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
+  /** Orders a customer may submit per window, per IP. */
+  ORDER_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
 });
 
 const parsed = envSchema.safeParse(process.env);

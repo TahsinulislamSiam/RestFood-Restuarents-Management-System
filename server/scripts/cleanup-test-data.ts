@@ -10,6 +10,8 @@ async function main() {
   const testCategories = categories.filter((category) => category.name.startsWith('Test Category'));
 
   for (const category of testCategories) {
+    // Items in a leftover test category would block the delete (onDelete: Restrict).
+    await db.orm.public.MenuItem.where({ categoryId: category.id }).deleteAll();
     await db.orm.public.Category.where({ id: category.id }).deleteAll();
   }
 

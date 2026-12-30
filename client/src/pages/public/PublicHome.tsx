@@ -63,7 +63,7 @@ export default function PublicHome() {
               className="h-14 w-14 shrink-0 rounded-2xl border border-neutral-800 bg-neutral-900 object-cover"
             />
           ) : (
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-amber-500 font-bold text-neutral-950">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-yellow-500 font-bold text-neutral-950">
               RF
             </div>
           )}
@@ -85,7 +85,7 @@ export default function PublicHome() {
               <div className="flex gap-2">
                 <dt className="text-neutral-500">Phone</dt>
                 <dd>
-                  <a href={`tel:${info.phone}`} className="text-amber-400 underline-offset-4 hover:underline">
+                  <a href={`tel:${info.phone}`} className="text-yellow-400 underline-offset-4 hover:underline">
                     {info.phone}
                   </a>
                 </dd>
@@ -108,7 +108,7 @@ export default function PublicHome() {
                   href={url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="rounded-full border border-neutral-800 px-3 py-1 text-neutral-300 transition hover:border-amber-500 hover:text-amber-300"
+                  className="rounded-full border border-neutral-800 px-3 py-1 text-neutral-300 transition hover:border-yellow-500 hover:text-yellow-300"
                 >
                   {name}
                 </a>
@@ -128,7 +128,7 @@ export default function PublicHome() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search dishes…"
               aria-label="Search the menu"
-              className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm outline-none placeholder:text-neutral-500 focus:border-amber-500"
+              className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm outline-none placeholder:text-neutral-500 focus:border-yellow-500"
             />
 
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -137,7 +137,7 @@ export default function PublicHome() {
                 onClick={() => setActiveCategory('all')}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   activeCategory === 'all'
-                    ? 'bg-amber-500 text-neutral-950'
+                    ? 'bg-yellow-500 text-neutral-950'
                     : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
                 }`}
               >
@@ -150,7 +150,7 @@ export default function PublicHome() {
                   onClick={() => setActiveCategory(category.id)}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     activeCategory === category.id
-                      ? 'bg-amber-500 text-neutral-950'
+                      ? 'bg-yellow-500 text-neutral-950'
                       : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
                   }`}
                 >
@@ -173,7 +173,7 @@ export default function PublicHome() {
           <div className="mt-4 space-y-8">
             {visible.map((category) => (
               <div key={category.id}>
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-amber-400">{category.name}</h3>
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-yellow-400">{category.name}</h3>
                 <ul className="mt-3 space-y-3">
                   {category.items.map((item) => (
                     <li

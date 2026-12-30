@@ -45,6 +45,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void refresh();
   }, [refresh]);
 
+  // Any staff API call that answers 401 means the session is gone: drop the
+  // user back to the login screen rather than leaving broken buttons behind.
+  useEffect(() => {
+    const onExpired = () => setStaff(null);
+    window.addEventListener('rf:session-expired', onExpired);
+    return () => window.removeEventListener('rf:session-expired', onExpired);
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
     const data = await api.login(email, password);
     setStaff(data.staff);

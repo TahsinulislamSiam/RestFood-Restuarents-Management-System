@@ -258,8 +258,17 @@ npx --prefix server tsx server/scripts/test-module2.ts
 # or: npm run test:module2
 ```
 
-Seeded logins (dev only, password `RestFood@123`):
-`admin@restfood.local`, `reception@restfood.local`, `chef@restfood.local`, `helper@restfood.local`.
+### Seeded staff logins (dev only — sign in at http://localhost:5173/login)
+
+| Email | Password | Role |
+|---|---|---|
+| `admin@restfood.local` | `RestFood@123` | Admin |
+| `reception@restfood.local` | `RestFood@123` | Receptionist |
+| `chef@restfood.local` | `RestFood@123` | Chef |
+| `helper@restfood.local` | `RestFood@123` | Helper |
+
+> Created by `npm run seed`. Customers never sign in — they only scan the table QR code.
+> `npm run seed` is idempotent and resets these passwords back to `RestFood@123`.
 
 ## Module 2 verification results
 
@@ -350,3 +359,92 @@ npm run test:module3       # 48 assertions, server must be running
   item is deleted outright.
 * Public menu exposes only `id`, `name`, `slug`, `items[]` and per item `id`, `name`,
   `description`, `price`, `imageUrl`, `isAvailable`.
+
+---
+
+# Module 4 — Customer table session, cart & ordering
+
+## Schema change (migration `20261230T1853_guest_sessions_and_idempotency`)
+
+* `TableSession.expiresAt` — a session is only valid until this moment.
+* `TableSession.csrfHash` — SHA-256 of the double-submit CSRF token issued with the session.
+* `Order.idempotencyKey` (`@unique`) — a retried checkout returns the same order.
+
+## Customer session
+
+1. The QR code opens `/scan?token=…`. `ScanPage` reads the token once, scrubs it from the
+   address bar immediately, and `POST /api/v1/public/session` with `{ token }`.
+2. The server looks up the table by `qrToken`. A **disabled table** or an **old (regenerated)
+   token** matches no row → `404`. A valid scan creates a `TableSession` with a random
+   `guestToken`, stores its SHA-256 `csrfHash`, sets `expiresAt` (`GUEST_SESSION_TTL_HOURS`,
+   default 3), and sets:
+   * `rf_guest` — `HttpOnly`, `Secure`, `SameSite=Lax` (the customer session)
+   * `rf_guest_csrf` — readable by our JS, echoed in `X-CSRF-Token`
+3. Every request after that derives the session **and the table from the cookie only**
+   (`authenticateGuest`). A table id / table number / session id sent by the browser is
+   ignored — the body schemas drop unknown keys.
+4. Each phone gets its own `TableSession` (two guests at one table have two separate bills).
+   `GET /public/session/orders` returns only that session's orders.
+5. Sessions expire (`expiresAt`) and can be closed by reception
+   (`POST /staff/tables/:id/close-sessions`), which makes every cookie for that table fail
+   with 401.
+
+## Endpoints (Module 4)
+
+| Endpoint | Who | Purpose |
+|---|---|---|
+| `POST /api/v1/public/session` | public, rate limited | QR token → private session cookie |
+| `GET /api/v1/public/session` | guest cookie | table number + session expiry |
+| `GET /api/v1/public/session/orders` | guest cookie | only this session's orders |
+| `POST /api/v1/public/session/orders` | guest cookie + CSRF | create order (idempotent) |
+| `GET /api/v1/staff/tables` | ADMIN, RECEPTIONIST | tables with open-session counts |
+| `POST /api/v1/staff/tables/:id/close-sessions` | ADMIN, RECEPTIONIST | close every open session at a table |
+
+### Ordering rules
+
+* The browser sends **only** `menuItemId`, `quantity`, optional `note`, `paymentMethod`,
+  optional order `note` and an `idempotencyKey`. All prices are read from the database and
+  totals are computed in integer cents.
+* Sold-out items, archived items and items in a hidden category → `409 CONFLICT`.
+* Orders start as `PENDING_PAYMENT` with a `Payment` row in `PENDING`, so they never reach
+  the kitchen queue. The kitchen flow (and online payment) is Module 5.
+* A repeated `idempotencyKey` returns the original order (same id, 200); a different session
+  reusing someone else's key → `409`.
+* Rate limits: `GUEST_SESSION_RATE_LIMIT_MAX` (default 30) for session creation,
+  `ORDER_RATE_LIMIT_MAX` (default 20) for orders; per-session CSRF required on POST.
+
+## Frontend
+
+| Route | Screen |
+|---|---|
+| `/scan` | QR landing: exchanges the token, scrubs the URL, redirects to `/order` |
+| `/order` | mobile-first menu: search, category chips, add/remove, quantity, note per item, checkout sheet (Online / Cash) |
+| `/order/status` | table number + this session's orders with live statuses |
+| `/reception` | sold-out board **and** the new "Table sessions" panel (close all sessions for a table) |
+
+## Commands
+
+```bash
+npm run contract:emit      # already applied
+npm run db:migrate         # already applied (guest_sessions_and_idempotency)
+npm run server
+npm run client
+npm run test:module4       # 41 assertions, server must be running
+```
+
+## Module 4 verification — 41 passed, 0 failed
+
+* Session cookies: `rf_guest` is `HttpOnly` + `Secure` + `SameSite=Lax`; `rf_guest_csrf`
+  is readable; `GET /public/session` with no cookie → 401.
+* **Old QR token fails**: after `POST /admin/tables/:id/qr/regenerate`, the old token →
+  404. Disabled table → 404.
+* Two phones scanning the same table get two distinct `TableSession` rows.
+* **Price tampering is ignored**: an order sending `price: "0.01"`, `unitPrice: "0.01"`,
+  `total: "0.02"` is stored with the real menu price × quantity; status is `PENDING_PAYMENT`.
+* **Cross-session isolation**: session B sees zero orders for session A; reusing A's
+  idempotency key → 409; a spoofed `tableId` / `sessionId` in the body is ignored and the
+  order lands in the cookie's own session.
+* Idempotency: the same key twice → one order, same id.
+* Sold-out item → 409, item in a hidden category → 409, empty item list → 400.
+* Expired session → 401; receptionist `close-sessions` → CHEF 403, RECEPTIONIST 200, and
+  both of A's endpoints return 401 afterwards.

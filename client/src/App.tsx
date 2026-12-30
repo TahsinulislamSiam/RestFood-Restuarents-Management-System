@@ -10,14 +10,17 @@ import RestaurantPage from './pages/admin/RestaurantPage';
 import StaffPage from './pages/admin/StaffPage';
 import TablesPage from './pages/admin/TablesPage';
 import PublicHome from './pages/public/PublicHome';
+import ScanPage from './pages/customer/ScanPage';
+import OrderPage from './pages/customer/OrderPage';
+import OrderStatusPage from './pages/customer/OrderStatusPage';
 
 function NotFound() {
   return (
     <div className="grid min-h-screen place-items-center bg-neutral-950 px-6 text-center text-neutral-300">
       <div>
-        <p className="text-sm uppercase tracking-widest text-amber-400">404</p>
+        <p className="text-sm uppercase tracking-widest text-yellow-400">404</p>
         <h1 className="mt-2 text-2xl font-semibold text-white">Page not found</h1>
-        <Link to="/" className="mt-4 inline-block text-sm text-amber-400 underline-offset-4 hover:underline">
+        <Link to="/" className="mt-4 inline-block text-sm text-yellow-400 underline-offset-4 hover:underline">
           Go back
         </Link>
       </div>
@@ -33,6 +36,11 @@ export default function App() {
           {/* Public restaurant page: info + menu browsing (no auth). */}
           <Route path="/" element={<PublicHome />} />
           <Route path="/login" element={<LoginPage />} />
+
+          {/* Customer: QR scan creates a private table session (cookie based). */}
+          <Route path="/scan" element={<ScanPage />} />
+          <Route path="/order" element={<OrderPage />} />
+          <Route path="/order/status" element={<OrderStatusPage />} />
 
           {/* Signed-in staff: send them to the dashboard for their role. */}
           <Route element={<ProtectedRoute />}>

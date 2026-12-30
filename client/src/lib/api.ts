@@ -48,6 +48,12 @@ export function readCsrfCookie(): string | null {
   return match ? decodeURIComponent(match.slice('rf_csrf='.length)) : null;
 }
 
+/** CSRF cookie for a customer's table session (readable by our own JS only). */
+export function readGuestCsrfCookie(): string | null {
+  const match = document.cookie.split('; ').find((part) => part.startsWith('rf_guest_csrf='));
+  return match ? decodeURIComponent(match.slice('rf_guest_csrf='.length)) : null;
+}
+
 export type PublicMenuItem = {
   id: string;
   name: string;
@@ -106,11 +112,53 @@ export type StaffMenuItem = {
   categoryIsActive: boolean;
 };
 
+// ── customer table session + orders ────────────────────────────
+
+export type GuestSessionInfo = {
+  tableNumber: string;
+  openedAt: string;
+  expiresAt: string;
+};
+
+export type GuestOrderItem = {
+  id: string;
+  menuItemId: string;
+  name: string;
+  unitPrice: string;
+  quantity: number;
+  lineTotal: string;
+  note: string | null;
+};
+
+export type GuestOrder = {
+  id: string;
+  code: string;
+  status: string;
+  subtotal: string;
+  serviceFee: string;
+  total: string;
+  note: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  paymentMethod: 'ONLINE' | 'CASH' | null;
+  paymentStatus: string | null;
+  items: GuestOrderItem[];
+};
+
+export type GuestOrderInput = {
+  items: Array<{ menuItemId: string; quantity: number; note?: string }>;
+  paymentMethod: 'ONLINE' | 'CASH';
+  note?: string;
+  idempotencyKey: string;
+};
+
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
   form?: FormData;
   query?: Record<string, string | number | undefined>;
+  /** Which CSRF cookie to echo: the staff one (default) or the customer one. */
+  csrf?: 'staff' | 'guest';
 };
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -119,7 +167,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
   if (options.body !== undefined && !options.form) headers['Content-Type'] = 'application/json';
   if (method !== 'GET') {
-    const csrf = readCsrfCookie();
+    const csrf = options.csrf === 'guest' ? readGuestCsrfCookie() : readCsrfCookie();
     if (csrf) headers['X-CSRF-Token'] = csrf;
   }
 
@@ -151,6 +199,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 
   if (!response.ok) {
+    // A staff session that expired or was revoked: let the app send the user to
+    // the login screen instead of leaving them on a page that keeps failing.
+    if (response.status === 401 && options.csrf !== 'guest') {
+      window.dispatchEvent(new Event('rf:session-expired'));
+    }
     throw new ApiError(
       response.status,
       payload?.error?.code ?? 'REQUEST_FAILED',
@@ -267,7 +320,26 @@ export const api = {
   },
 
   // ── staff: sold-out toggle ───────────────────────────────────
+  createGuestSession: (token: string) =>
+    request<GuestSessionInfo>('/public/session', { method: 'POST', body: { token }, csrf: 'guest' }),
+
+  guestSession: () => request<GuestSessionInfo>('/public/session'),
+
+  guestOrders: () =>
+    request<{ tableNumber: string; sessionExpiresAt: string; orders: GuestOrder[] }>('/public/session/orders'),
+
+  createGuestOrder: (input: GuestOrderInput) =>
+    request<GuestOrder>('/public/session/orders', { method: 'POST', body: input, csrf: 'guest' }),
+
   listStaffMenuItems: () => request<StaffMenuItem[]>('/staff/menu-items'),
+
+  listSessionTables: () =>
+    request<Array<{ id: string; number: string; seats: number; location: string | null; isActive: boolean; openSessions: number }>>(
+      '/staff/tables',
+    ),
+
+  closeTableSessions: (id: string) =>
+    request<{ tableId: string; closed: number }>(`/staff/tables/${id}/close-sessions`, { method: 'POST' }),
 
   setItemAvailability: (id: string, isAvailable: boolean) =>
     request<{ id: string; isAvailable: boolean }>(`/staff/menu-items/${id}/availability`, {

@@ -130,7 +130,11 @@ model TableSession {
   guestCount Int?
   // Opaque per-session key handed to the customer's browser after scanning the QR.
   guestToken String        @unique
+  // SHA-256 of the double-submit CSRF token issued with this session.
+  csrfHash   String?
   openedAt   DateTime      @default(now())
+  // A session is only valid until this moment (or until it is closed).
+  expiresAt  DateTime?
   closedAt   DateTime?
 
   orders   Order[]
@@ -218,6 +222,10 @@ model Order {
   serviceFee  Decimal(as: string, precision: 10, scale: 2) @default(0)
   total       Decimal(as: string, precision: 10, scale: 2)
   note        String?
+
+  // Client-supplied idempotency key: a retried checkout returns the same order
+  // instead of creating a second one.
+  idempotencyKey String? @unique
 
   // Audit trail for the kitchen pipeline.
   paidAt           DateTime?

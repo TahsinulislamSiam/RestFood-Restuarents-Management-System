@@ -16,6 +16,7 @@
     "typecheck": "npm --prefix server run typecheck",
     "install:all": "npm --prefix server install && npm --prefix client install",
     "test:module2": "npm --prefix server run test:module2",
-    "test:module3": "npm --prefix server run test:module3"
+    "test:module3": "npm --prefix server run test:module3",
+    "test:module4": "npm --prefix server run test:module4"
   }
 }

@@ -5,7 +5,12 @@ import { env } from '../config/env.js';
 export const SESSION_COOKIE = 'rf_session';
 export const CSRF_COOKIE = 'rf_csrf';
 
+/** Names of the two cookies used for a customer's table session. */
+export const GUEST_SESSION_COOKIE = 'rf_guest';
+export const GUEST_CSRF_COOKIE = 'rf_guest_csrf';
+
 export const SESSION_TTL_MS = env.SESSION_TTL_HOURS * 60 * 60 * 1000;
+export const GUEST_SESSION_TTL_MS = Math.round(env.GUEST_SESSION_TTL_HOURS * 60 * 60 * 1000);
 
 const baseOptions = (): CookieOptions => ({
   secure: env.COOKIE_SECURE,
@@ -29,6 +34,19 @@ export function sessionCookieOptions(): CookieOptions {
  */
 export function csrfCookieOptions(): CookieOptions {
   return { ...baseOptions(), httpOnly: false, maxAge: SESSION_TTL_MS };
+}
+
+/**
+ * Customer session cookie: httpOnly + Secure + SameSite=Lax. The browser sends
+ * it on every call, and the server derives the table and session from it alone.
+ */
+export function guestSessionCookieOptions(): CookieOptions {
+  return { ...baseOptions(), httpOnly: true, maxAge: GUEST_SESSION_TTL_MS };
+}
+
+/** Customer CSRF cookie: readable by our own JS so it can be echoed back. */
+export function guestCsrfCookieOptions(): CookieOptions {
+  return { ...baseOptions(), httpOnly: false, maxAge: GUEST_SESSION_TTL_MS };
 }
 
 /** Options that must match when clearing a cookie. */

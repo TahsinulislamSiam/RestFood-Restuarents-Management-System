@@ -129,7 +129,7 @@ export default function RestaurantPage() {
                 minLength={2}
                 value={info.name}
                 onChange={(event) => setInfo({ ...info, name: event.target.value })}
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-amber-500"
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
               />
             </label>
 
@@ -140,7 +140,7 @@ export default function RestaurantPage() {
                 maxLength={2000}
                 value={info.about ?? ''}
                 onChange={(event) => setInfo({ ...info, about: event.target.value })}
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-amber-500"
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
               />
             </label>
 
@@ -149,7 +149,7 @@ export default function RestaurantPage() {
               <input
                 value={info.address ?? ''}
                 onChange={(event) => setInfo({ ...info, address: event.target.value })}
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-amber-500"
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
               />
             </label>
 
@@ -159,7 +159,7 @@ export default function RestaurantPage() {
                 value={info.phone ?? ''}
                 onChange={(event) => setInfo({ ...info, phone: event.target.value })}
                 placeholder="+8801700000000"
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-amber-500"
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
               />
             </label>
 
@@ -169,7 +169,7 @@ export default function RestaurantPage() {
                 value={info.openingHours ?? ''}
                 onChange={(event) => setInfo({ ...info, openingHours: event.target.value })}
                 placeholder="Every day 10:00 – 23:00"
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-amber-500"
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
               />
             </label>
           </div>
@@ -185,7 +185,7 @@ export default function RestaurantPage() {
                     value={socials[key] ?? ''}
                     onChange={(event) => setSocials({ ...socials, [key]: event.target.value })}
                     placeholder="https://"
-                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-amber-500"
+                    className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
                   />
                 </label>
               ))}
@@ -195,7 +195,7 @@ export default function RestaurantPage() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-60"
+            className="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-yellow-400 disabled:opacity-60"
           >
             {saving ? 'Saving…' : 'Save information'}
           </button>

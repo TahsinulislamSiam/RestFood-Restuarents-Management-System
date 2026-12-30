@@ -28,6 +28,36 @@ export const authLimiter = rateLimit({
  * Login limiter: counts only *failed* attempts per IP (successful logins are
  * skipped), so a busy reception desk is never locked out while brute force is.
  */
+/** QR scan → table session creation. Stops a script from opening sessions in bulk. */
+export const guestSessionLimiter = rateLimit({
+  windowMs: env.RATE_LIMIT_WINDOW_MS,
+  limit: env.GUEST_SESSION_RATE_LIMIT_MAX,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Too many session requests. Please try again later.',
+    },
+  },
+});
+
+/** Customer checkout. Stops a script from flooding the kitchen queue with draft orders. */
+export const orderLimiter = rateLimit({
+  windowMs: env.RATE_LIMIT_WINDOW_MS,
+  limit: env.ORDER_RATE_LIMIT_MAX,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Too many orders in a short time. Please try again later.',
+    },
+  },
+});
+
 export const loginLimiter = rateLimit({
   windowMs: env.RATE_LIMIT_WINDOW_MS,
   limit: env.LOGIN_RATE_LIMIT_MAX,

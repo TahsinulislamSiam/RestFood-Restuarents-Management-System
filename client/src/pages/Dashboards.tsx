@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { HOME_BY_ROLE, useAuth } from '../auth/AuthContext';
 import SoldOutBoard from './staff/SoldOutBoard';
+import TableSessionsPanel from './staff/TableSessionsPanel';
 
 /** Sends a signed-in user to the dashboard that belongs to their role. */
 export function RoleHome() {
@@ -30,10 +31,13 @@ function Placeholder({ title, blurb, bullets }: { title: string; blurb: string; 
 
 export function ReceptionDashboard() {
   return (
-    <SoldOutBoard
-      title="Reception"
-      blurb="Mark dishes sold out while service is running. Order queues arrive in the next module."
-    />
+    <div className="space-y-10">
+      <SoldOutBoard
+        title="Reception"
+        blurb="Mark dishes sold out while service is running. Order queues arrive in the next module."
+      />
+      <TableSessionsPanel />
+    </div>
   );
 }
 

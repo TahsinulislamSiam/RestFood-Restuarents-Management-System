@@ -624,6 +624,13 @@
                   "kind": "scalar"
                 }
               },
+              "idempotencyKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "markedReadyBy": {
                 "nullable": true,
                 "type": {
@@ -870,6 +877,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "idempotencyKey": {
+                  "column": "idempotencyKey"
                 },
                 "markedReadyBy": {
                   "column": "markedReadyBy"
@@ -1871,6 +1881,23 @@
                   }
                 }
               },
+              "csrfHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "guestCount": {
                 "nullable": true,
                 "type": {
@@ -1988,6 +2015,12 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "csrfHash": {
+                  "column": "csrfHash"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
                 },
                 "guestCount": {
                   "column": "guestCount"
@@ -2430,6 +2463,11 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "idempotencyKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "markedReadyBy": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -2672,6 +2710,11 @@
                 {
                   "columns": [
                     "code"
+                  ]
+                },
+                {
+                  "columns": [
+                    "idempotencyKey"
                   ]
                 }
               ]
@@ -3393,6 +3436,19 @@
                     "precision": 3
                   }
                 },
+                "csrfHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "expiresAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "guestCount": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -3555,7 +3611,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3585b5430433a9cdb5a32fc4fd5080ec757ffdc7abc0e9d336fcb8a96f67cf8b"
+    "storageHash": "4bc4b10a7b1a9a4cbd906cc3339964fcb3b5aef82dd245c5032b8a1e4eb734f9"
   },
   "execution": {
     "executionHash": "f548a85df8922e5d3231755a804e0ab7bffaa3a90e625914d10dcaca65033f2a",

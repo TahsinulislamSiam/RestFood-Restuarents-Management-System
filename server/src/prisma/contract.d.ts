@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3585b5430433a9cdb5a32fc4fd5080ec757ffdc7abc0e9d336fcb8a96f67cf8b'>;
+  StorageHashBase<'4bc4b10a7b1a9a4cbd906cc3339964fcb3b5aef82dd245c5032b8a1e4eb734f9'>;
 export type ExecutionHash =
   ExecutionHashBase<'f548a85df8922e5d3231755a804e0ab7bffaa3a90e625914d10dcaca65033f2a'>;
 export type ProfileHash =
@@ -452,6 +452,7 @@ export namespace Models {
     deliveredAt: FieldOutputTypes['public']['Order']['deliveredAt'];
     deliveredBy: FieldOutputTypes['public']['Order']['deliveredBy'];
     id: FieldOutputTypes['public']['Order']['id'];
+    idempotencyKey: FieldOutputTypes['public']['Order']['idempotencyKey'];
     markedReadyBy: FieldOutputTypes['public']['Order']['markedReadyBy'];
     note: FieldOutputTypes['public']['Order']['note'];
     paidAt: FieldOutputTypes['public']['Order']['paidAt'];
@@ -574,6 +575,8 @@ export namespace Models {
   export type public_TableSession = {
     closedAt: FieldOutputTypes['public']['TableSession']['closedAt'];
     createdAt: FieldOutputTypes['public']['TableSession']['createdAt'];
+    csrfHash: FieldOutputTypes['public']['TableSession']['csrfHash'];
+    expiresAt: FieldOutputTypes['public']['TableSession']['expiresAt'];
     guestCount: FieldOutputTypes['public']['TableSession']['guestCount'];
     guestToken: FieldOutputTypes['public']['TableSession']['guestToken'];
     id: FieldOutputTypes['public']['TableSession']['id'];
@@ -952,6 +955,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly idempotencyKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly markedReadyBy: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -1041,7 +1050,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['code'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['code'] },
+                { readonly columns: readonly ['idempotencyKey'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'Order_deliveredBy_idx_53b00d3e';
@@ -1714,6 +1726,19 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly csrfHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly guestCount: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2167,6 +2192,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly idempotencyKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly markedReadyBy: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -2338,6 +2367,7 @@ type ContractBase = Omit<
                 readonly deliveredAt: { readonly column: 'deliveredAt' };
                 readonly deliveredBy: { readonly column: 'deliveredBy' };
                 readonly id: { readonly column: 'id' };
+                readonly idempotencyKey: { readonly column: 'idempotencyKey' };
                 readonly markedReadyBy: { readonly column: 'markedReadyBy' };
                 readonly note: { readonly column: 'note' };
                 readonly paidAt: { readonly column: 'paidAt' };
@@ -2959,6 +2989,18 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly csrfHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly guestCount: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3038,6 +3080,8 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly closedAt: { readonly column: 'closedAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly csrfHash: { readonly column: 'csrfHash' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly guestCount: { readonly column: 'guestCount' };
                 readonly guestToken: { readonly column: 'guestToken' };
                 readonly id: { readonly column: 'id' };

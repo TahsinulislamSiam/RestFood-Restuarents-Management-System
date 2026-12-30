@@ -140,7 +140,7 @@ export default function TablesPage() {
               value={form.number}
               onChange={(event) => setForm({ ...form, number: event.target.value })}
               placeholder="T6"
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-amber-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
             />
           </label>
           <label className="text-sm">
@@ -152,7 +152,7 @@ export default function TablesPage() {
               max={50}
               value={form.seats}
               onChange={(event) => setForm({ ...form, seats: Number(event.target.value) })}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-amber-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
             />
           </label>
           <label className="text-sm">
@@ -161,14 +161,14 @@ export default function TablesPage() {
               value={form.location}
               onChange={(event) => setForm({ ...form, location: event.target.value })}
               placeholder="Terrace"
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-amber-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
             />
           </label>
         </div>
         <button
           type="submit"
           disabled={creating}
-          className="mt-4 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-amber-400 disabled:opacity-60"
+          className="mt-4 rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-yellow-400 disabled:opacity-60"
         >
           {creating ? 'Creating…' : 'Create table'}
         </button>
@@ -205,14 +205,14 @@ export default function TablesPage() {
                   <button
                     type="button"
                     onClick={() => void handleDownload(table, 'png')}
-                    className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-amber-500 hover:text-amber-300"
+                    className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-yellow-500 hover:text-yellow-300"
                   >
                     Download PNG
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleDownload(table, 'svg')}
-                    className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-amber-500 hover:text-amber-300"
+                    className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-200 transition hover:border-yellow-500 hover:text-yellow-300"
                   >
                     Download SVG (print)
                   </button>
@@ -220,7 +220,7 @@ export default function TablesPage() {
                     type="button"
                     disabled={busyId === table.id}
                     onClick={() => void regenerate(table)}
-                    className="rounded-lg border border-amber-800 px-3 py-1.5 text-xs font-medium text-amber-300 transition hover:border-amber-600 disabled:opacity-50"
+                    className="rounded-lg border border-yellow-800 px-3 py-1.5 text-xs font-medium text-yellow-300 transition hover:border-yellow-600 disabled:opacity-50"
                   >
                     Regenerate QR
                   </button>
