@@ -36,15 +36,15 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-neutral-950 px-6 py-12 text-neutral-100">
+    <div className="grid min-h-screen place-items-center app-bg px-6 py-12 text-neutral-100">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-yellow-500 font-bold text-[#062b3a]">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-500 font-bold text-[#062b3a]">
             RF
           </span>
           <div>
             <h1 className="text-lg font-semibold leading-tight">RestFood staff</h1>
-            <p className="text-xs uppercase tracking-widest text-yellow-400">Staff sign in</p>
+            <p className="text-xs uppercase tracking-widest text-cyan-400">Staff sign in</p>
           </div>
         </div>
 
@@ -60,7 +60,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-cyan-500"
               placeholder="chef@restfood.local"
             />
           </div>
@@ -77,7 +77,7 @@ export default function LoginPage() {
               minLength={8}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-cyan-500"
               placeholder="••••••••"
             />
           </div>
@@ -91,7 +91,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>

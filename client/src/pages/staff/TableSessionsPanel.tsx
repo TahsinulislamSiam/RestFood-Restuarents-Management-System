@@ -106,7 +106,7 @@ export default function TableSessionsPanel() {
               type="button"
               disabled={busyId === table.id || table.openSessions === 0}
               onClick={() => void closeSessions(table)}
-              className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-yellow-600 hover:text-yellow-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-cyan-600 hover:text-cyan-300 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {busyId === table.id ? 'Closing…' : 'Close sessions'}
             </button>

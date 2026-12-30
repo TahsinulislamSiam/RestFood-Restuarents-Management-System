@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/AuthContext';
 const ROLES: StaffRole[] = ['ADMIN', 'RECEPTIONIST', 'CHEF', 'HELPER'];
 
 const ROLE_BADGE: Record<StaffRole, string> = {
-  ADMIN: 'bg-yellow-500/15 text-yellow-300',
+  ADMIN: 'bg-cyan-500/15 text-cyan-300',
   RECEPTIONIST: 'bg-sky-500/15 text-sky-300',
   CHEF: 'bg-emerald-500/15 text-emerald-300',
   HELPER: 'bg-violet-500/15 text-violet-300',
@@ -107,7 +107,7 @@ export default function StaffPage() {
               minLength={2}
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-cyan-500"
             />
           </label>
           <label className="text-sm">
@@ -117,7 +117,7 @@ export default function StaffPage() {
               type="email"
               value={form.email}
               onChange={(event) => setForm({ ...form, email: event.target.value })}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-cyan-500"
             />
           </label>
           <label className="text-sm">
@@ -128,7 +128,7 @@ export default function StaffPage() {
               minLength={8}
               value={form.password}
               onChange={(event) => setForm({ ...form, password: event.target.value })}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-cyan-500"
               placeholder="At least 8 characters"
             />
           </label>
@@ -137,7 +137,7 @@ export default function StaffPage() {
             <select
               value={form.role}
               onChange={(event) => setForm({ ...form, role: event.target.value as StaffRole })}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-cyan-500"
             >
               {ROLES.map((role) => (
                 <option key={role} value={role}>
@@ -150,7 +150,7 @@ export default function StaffPage() {
         <button
           type="submit"
           disabled={creating}
-          className="mt-4 rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400 disabled:opacity-60"
+          className="mt-4 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400 disabled:opacity-60"
         >
           {creating ? 'Creating…' : 'Create staff member'}
         </button>

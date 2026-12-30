@@ -14,7 +14,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_STYLE: Record<string, string> = {
-  PENDING_PAYMENT: 'bg-yellow-500/15 text-yellow-300',
+  PENDING_PAYMENT: 'bg-cyan-500/15 text-cyan-300',
   PAID: 'bg-emerald-500/15 text-emerald-300',
   SENT_TO_KITCHEN: 'bg-sky-500/15 text-sky-300',
   READY: 'bg-emerald-500/15 text-emerald-300',
@@ -65,13 +65,13 @@ export default function OrderStatusPage() {
 
   if (noSession) {
     return (
-      <div className="grid min-h-screen place-items-center bg-neutral-950 px-6 text-center text-neutral-100">
+      <div className="grid min-h-screen place-items-center app-bg px-6 text-center text-neutral-100">
         <div className="max-w-sm">
           <h1 className="text-xl font-semibold">Scan the QR code on your table</h1>
           <p className="mt-2 text-sm text-neutral-400">
             Your table session is missing or has ended. Scan the QR code on your table to start a new one.
           </p>
-          <Link to="/" className="mt-4 inline-block text-sm text-yellow-400 underline-offset-4 hover:underline">
+          <Link to="/" className="mt-4 inline-block text-sm text-cyan-400 underline-offset-4 hover:underline">
             View the restaurant page
           </Link>
         </div>
@@ -80,11 +80,11 @@ export default function OrderStatusPage() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-950 pb-16 text-neutral-100">
+    <div className="min-h-screen app-bg pb-16 text-neutral-100">
       <div className="mx-auto max-w-md px-4 pt-6 sm:px-6">
         <header className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-widest text-yellow-400">Your table</p>
+            <p className="text-xs uppercase tracking-widest text-cyan-400">Your table</p>
             <h1 className="text-2xl font-semibold">{tableNumber ? `Table ${tableNumber}` : 'Your orders'}</h1>
           </div>
           <button
@@ -107,7 +107,7 @@ export default function OrderStatusPage() {
               action={
                 <Link
                   to="/order"
-                  className="inline-block rounded-xl bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400"
+                  className="inline-block rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
                 >
                   Browse the menu
                 </Link>

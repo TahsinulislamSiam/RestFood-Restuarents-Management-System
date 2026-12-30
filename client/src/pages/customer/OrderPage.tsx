@@ -157,16 +157,16 @@ export default function OrderPage() {
 
   if (noSession) {
     return (
-      <div className="grid min-h-screen place-items-center bg-neutral-950 px-6 text-center text-neutral-100">
+      <div className="grid min-h-screen place-items-center app-bg px-6 text-center text-neutral-100">
         <div className="max-w-sm">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-yellow-500 font-bold text-[#062b3a]">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#062b3a]">
             RF
           </span>
           <h1 className="mt-5 text-xl font-semibold">Scan the QR code on your table</h1>
           <p className="mt-2 text-sm text-neutral-400">
             Your table session is missing or has ended. Scan the QR code on your table to start a new one.
           </p>
-          <Link to="/" className="mt-4 inline-block text-sm text-yellow-400 underline-offset-4 hover:underline">
+          <Link to="/" className="mt-4 inline-block text-sm text-cyan-400 underline-offset-4 hover:underline">
             View the restaurant page
           </Link>
         </div>
@@ -175,11 +175,11 @@ export default function OrderPage() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-950 pb-32 text-neutral-100">
+    <div className="min-h-screen app-bg pb-32 text-neutral-100">
       <div className="mx-auto max-w-md px-4 pt-6 sm:px-6">
         <header className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-widest text-yellow-400">Ordering</p>
+            <p className="text-xs uppercase tracking-widest text-cyan-400">Ordering</p>
             <h1 className="text-xl font-semibold">
               {session ? `Table ${session.tableNumber}` : 'Menu'}
             </h1>
@@ -192,14 +192,14 @@ export default function OrderPage() {
           </Link>
         </header>
 
-        <div className="sticky top-0 z-10 -mx-4 mt-4 bg-neutral-950/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="sticky top-2 z-10 mt-4 rounded-2xl border border-neutral-800 bg-neutral-900/85 p-3 shadow-lg shadow-black/20 backdrop-blur">
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search dishes…"
             aria-label="Search the menu"
-            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm outline-none placeholder:text-neutral-500 focus:border-yellow-500"
+            className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm outline-none placeholder:text-neutral-500 focus:border-cyan-500"
           />
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
             <button
@@ -207,7 +207,7 @@ export default function OrderPage() {
               onClick={() => setActiveCategory('all')}
               className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 activeCategory === 'all'
-                  ? 'bg-yellow-500 text-[#062b3a]'
+                  ? 'bg-cyan-500 text-[#062b3a]'
                   : 'border border-neutral-800 text-neutral-300'
               }`}
             >
@@ -220,7 +220,7 @@ export default function OrderPage() {
                 onClick={() => setActiveCategory(category.id)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   activeCategory === category.id
-                    ? 'bg-yellow-500 text-[#062b3a]'
+                    ? 'bg-cyan-500 text-[#062b3a]'
                     : 'border border-neutral-800 text-neutral-300'
                 }`}
               >
@@ -243,7 +243,7 @@ export default function OrderPage() {
         <div className="mt-4 space-y-6">
           {visible.map((category) => (
             <section key={category.id}>
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-yellow-400">{category.name}</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-cyan-400">{category.name}</h2>
               <ul className="mt-2 space-y-2">
                 {category.items.map((item) => {
                   const line = cart[item.id];
@@ -251,7 +251,7 @@ export default function OrderPage() {
                   return (
                     <li
                       key={item.id}
-                      className={`rounded-2xl border border-neutral-800 bg-neutral-900 p-3 ${
+                      className={`rounded-2xl border border-neutral-800 bg-neutral-900 p-3 transition duration-200 hover:-translate-y-0.5 hover:border-cyan-500/60 hover:bg-neutral-800/80 hover:shadow-lg hover:shadow-black/30 ${
                         item.isAvailable ? '' : 'opacity-50'
                       }`}
                     >
@@ -284,7 +284,7 @@ export default function OrderPage() {
                           <button
                             type="button"
                             onClick={() => setQuantity(item.id, 1)}
-                            className="ml-auto rounded-lg bg-yellow-500 px-4 py-1.5 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400"
+                            className="ml-auto rounded-lg bg-cyan-500 px-4 py-1.5 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
                           >
                             Add
                           </button>
@@ -303,7 +303,7 @@ export default function OrderPage() {
                               type="button"
                               aria-label={`Add one ${item.name}`}
                               onClick={() => setQuantity(item.id, quantity + 1)}
-                              className="grid h-8 w-8 place-items-center rounded-lg bg-yellow-500 text-lg leading-none text-[#062b3a]"
+                              className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-500 text-lg leading-none text-[#062b3a]"
                             >
                               +
                             </button>
@@ -317,7 +317,7 @@ export default function OrderPage() {
                           onChange={(event) => setNote(item.id, event.target.value)}
                           placeholder="Note for this item (e.g. no onions)"
                           aria-label={`Note for ${item.name}`}
-                          className="mt-2 w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs outline-none placeholder:text-neutral-600 focus:border-yellow-500"
+                          className="mt-2 w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs outline-none placeholder:text-neutral-600 focus:border-cyan-500"
                         />
                       )}
                     </li>
@@ -342,7 +342,7 @@ export default function OrderPage() {
             <button
               type="button"
               onClick={() => setCheckoutOpen(true)}
-              className="rounded-xl bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400"
+              className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
             >
               Review order
             </button>
@@ -384,7 +384,7 @@ export default function OrderPage() {
                         type="button"
                         aria-label={`Add one ${line.item.name}`}
                         onClick={() => setQuantity(line.item.id, line.quantity + 1)}
-                        className="grid h-7 w-7 place-items-center rounded-lg bg-yellow-500 text-[#062b3a]"
+                        className="grid h-7 w-7 place-items-center rounded-lg bg-cyan-500 text-[#062b3a]"
                       >
                         +
                       </button>
@@ -410,7 +410,7 @@ export default function OrderPage() {
               rows={2}
               maxLength={500}
               placeholder="Allergies, less spicy…"
-              className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-yellow-500"
+              className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-cyan-500"
             />
 
             <fieldset className="mt-4">
@@ -426,7 +426,7 @@ export default function OrderPage() {
                     key={option.value}
                     className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition ${
                       paymentMethod === option.value
-                        ? 'border-yellow-500 bg-yellow-500/10 text-yellow-300'
+                        ? 'border-cyan-500 bg-cyan-500/10 text-cyan-300'
                         : 'border-neutral-700 text-neutral-300'
                     }`}
                   >
@@ -436,7 +436,7 @@ export default function OrderPage() {
                       value={option.value}
                       checked={paymentMethod === option.value}
                       onChange={() => setPaymentMethod(option.value)}
-                      className="h-4 w-4 accent-yellow-500"
+                      className="h-4 w-4 accent-cyan-500"
                     />
                     {option.label}
                   </label>
@@ -460,7 +460,7 @@ export default function OrderPage() {
               type="button"
               onClick={() => void placeOrder()}
               disabled={placing || lines.length === 0}
-              className="mt-4 w-full rounded-xl bg-yellow-500 px-4 py-3 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-4 w-full rounded-xl bg-cyan-500 px-4 py-3 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {placing ? 'Placing your order…' : `Place order · ${money(totalCents)}`}
             </button>

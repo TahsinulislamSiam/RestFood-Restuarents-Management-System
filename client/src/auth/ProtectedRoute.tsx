@@ -13,7 +13,7 @@ export default function ProtectedRoute({ allow }: { allow?: StaffRole[] }) {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-neutral-950 text-neutral-400">
+      <div className="grid min-h-screen place-items-center app-bg text-neutral-400">
         Checking your session…
       </div>
     );
@@ -26,14 +26,14 @@ export default function ProtectedRoute({ allow }: { allow?: StaffRole[] }) {
   if (allow && !allow.includes(staff.role)) {
     return (
       <DashboardShell>
-        <div className="rounded-xl border border-yellow-900/60 bg-yellow-950/40 p-6">
-          <h1 className="text-lg font-semibold text-yellow-200">Not available for your role</h1>
-          <p className="mt-2 text-sm text-yellow-200/80">
+        <div className="rounded-xl border border-cyan-900/60 bg-cyan-950/40 p-6">
+          <h1 className="text-lg font-semibold text-cyan-200">Not available for your role</h1>
+          <p className="mt-2 text-sm text-cyan-200/80">
             You are signed in as <span className="font-mono">{staff.role}</span>, which cannot open this page.
           </p>
           <Link
             to={HOME_BY_ROLE[staff.role] ?? '/dashboard'}
-            className="mt-4 inline-block rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400"
+            className="mt-4 inline-block rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
           >
             Go to my dashboard
           </Link>

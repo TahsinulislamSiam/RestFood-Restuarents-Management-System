@@ -52,7 +52,7 @@ export default function PublicHome() {
   }, [menu, search, activeCategory]);
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+    <div className="min-h-screen app-bg text-neutral-100">
       <div className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6">
         {/* Restaurant header */}
         <header className="flex items-start gap-4">
@@ -63,7 +63,7 @@ export default function PublicHome() {
               className="h-14 w-14 shrink-0 rounded-2xl border border-neutral-800 bg-neutral-900 object-cover"
             />
           ) : (
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-yellow-500 font-bold text-[#062b3a]">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#062b3a]">
               RF
             </div>
           )}
@@ -85,7 +85,7 @@ export default function PublicHome() {
               <div className="flex gap-2">
                 <dt className="text-neutral-500">Phone</dt>
                 <dd>
-                  <a href={`tel:${info.phone}`} className="text-yellow-400 underline-offset-4 hover:underline">
+                  <a href={`tel:${info.phone}`} className="text-cyan-400 underline-offset-4 hover:underline">
                     {info.phone}
                   </a>
                 </dd>
@@ -108,7 +108,7 @@ export default function PublicHome() {
                   href={url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="rounded-full border border-neutral-800 px-3 py-1 text-neutral-300 transition hover:border-yellow-500 hover:text-yellow-300"
+                  className="rounded-full border border-neutral-800 px-3 py-1 text-neutral-300 transition hover:border-cyan-500 hover:text-cyan-300"
                 >
                   {name}
                 </a>
@@ -121,14 +121,14 @@ export default function PublicHome() {
         <section className="mt-10">
           <h2 className="text-lg font-semibold">Menu</h2>
 
-          <div className="sticky top-0 z-10 -mx-4 mt-3 bg-neutral-950/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+          <div className="sticky top-2 z-10 mt-4 rounded-2xl border border-neutral-800 bg-neutral-900/85 p-3 shadow-lg shadow-black/20 backdrop-blur">
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search dishes…"
               aria-label="Search the menu"
-              className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm outline-none placeholder:text-neutral-500 focus:border-yellow-500"
+              className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm outline-none placeholder:text-neutral-500 focus:border-cyan-500"
             />
 
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -137,7 +137,7 @@ export default function PublicHome() {
                 onClick={() => setActiveCategory('all')}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   activeCategory === 'all'
-                    ? 'bg-yellow-500 text-[#062b3a]'
+                    ? 'bg-cyan-500 text-[#062b3a]'
                     : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
                 }`}
               >
@@ -150,7 +150,7 @@ export default function PublicHome() {
                   onClick={() => setActiveCategory(category.id)}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     activeCategory === category.id
-                      ? 'bg-yellow-500 text-[#062b3a]'
+                      ? 'bg-cyan-500 text-[#062b3a]'
                       : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
                   }`}
                 >
@@ -173,12 +173,12 @@ export default function PublicHome() {
           <div className="mt-4 space-y-8">
             {visible.map((category) => (
               <div key={category.id}>
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-yellow-400">{category.name}</h3>
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-cyan-400">{category.name}</h3>
                 <ul className="mt-3 space-y-3">
                   {category.items.map((item) => (
                     <li
                       key={item.id}
-                      className={`flex gap-3 rounded-2xl border border-neutral-800 bg-neutral-900 p-3 ${
+                      className={`flex gap-3 rounded-2xl border border-neutral-800 bg-neutral-900 p-3 transition duration-200 hover:-translate-y-0.5 hover:border-cyan-500/60 hover:bg-neutral-800/80 hover:shadow-lg hover:shadow-black/30 ${
                         item.isAvailable ? '' : 'opacity-60'
                       }`}
                     >
@@ -217,11 +217,16 @@ export default function PublicHome() {
           </div>
         </section>
 
-        <footer className="mt-14 border-t border-neutral-900 pt-6 text-xs text-neutral-500">
+        <footer className="mt-14 border-t border-neutral-800 pt-6 text-xs text-neutral-500">
           <p>Scan the QR code on your table to order — no waiter needed.</p>
-          <Link to="/login" className="mt-2 inline-block text-neutral-400 underline-offset-4 hover:underline">
-            Staff sign in
-          </Link>
+          <div className="mt-4">
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
+            >
+              Staff sign in
+            </Link>
+          </div>
         </footer>
       </div>
     </div>

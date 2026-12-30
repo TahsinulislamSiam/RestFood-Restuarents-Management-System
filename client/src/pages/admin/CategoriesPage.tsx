@@ -109,12 +109,12 @@ export default function CategoriesPage() {
           onChange={(event) => setNewName(event.target.value)}
           placeholder="New category name, e.g. Desserts"
           aria-label="New category name"
-          className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-yellow-500"
+          className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-cyan-500"
         />
         <button
           type="submit"
           disabled={creating || !newName.trim()}
-          className="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400 disabled:opacity-50"
+          className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400 disabled:opacity-50"
         >
           {creating ? 'Adding…' : 'Add category'}
         </button>
@@ -140,7 +140,7 @@ export default function CategoriesPage() {
                 aria-label={`Move ${category.name} up`}
                 disabled={index === 0}
                 onClick={() => void move(index, -1)}
-                className="text-xs text-neutral-500 transition hover:text-yellow-400 disabled:opacity-30"
+                className="text-xs text-neutral-500 transition hover:text-cyan-400 disabled:opacity-30"
               >
                 ▲
               </button>
@@ -149,7 +149,7 @@ export default function CategoriesPage() {
                 aria-label={`Move ${category.name} down`}
                 disabled={index === categories.length - 1}
                 onClick={() => void move(index, 1)}
-                className="text-xs text-neutral-500 transition hover:text-yellow-400 disabled:opacity-30"
+                className="text-xs text-neutral-500 transition hover:text-cyan-400 disabled:opacity-30"
               >
                 ▼
               </button>
@@ -162,12 +162,12 @@ export default function CategoriesPage() {
                     value={editName}
                     autoFocus
                     onChange={(event) => setEditName(event.target.value)}
-                    className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-2 py-1 text-sm outline-none focus:border-yellow-500"
+                    className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-2 py-1 text-sm outline-none focus:border-cyan-500"
                   />
                   <button
                     type="button"
                     onClick={() => void saveName(category)}
-                    className="rounded-lg bg-yellow-500 px-3 py-1 text-xs font-semibold text-[#062b3a]"
+                    className="rounded-lg bg-cyan-500 px-3 py-1 text-xs font-semibold text-[#062b3a]"
                   >
                     Save
                   </button>

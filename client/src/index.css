@@ -5,23 +5,21 @@
 }
 
 /*
- * Teal theme (#2A7B9B).
+ * Blue theme: linear-gradient(90deg, #4b6cb7 0%, #182848 100%).
  *
- * The whole app uses the `neutral-*` scale for its surfaces, borders and text,
- * so re-tinting that scale changes the theme everywhere without touching every
- * component: the page background is #2A7B9B, cards and borders are a shade
- * darker, and text runs from white down to soft teal.
+ * The page background is that gradient (see `.app-bg`); the `neutral-*` scale
+ * is re-tinted navy so cards, borders, inputs and text all sit on it cleanly.
  */
 @theme {
-  --color-neutral-950: #2a7b9b;
-  --color-neutral-900: #236c8a;
-  --color-neutral-800: #1d5d78;
-  --color-neutral-700: #19526b;
-  --color-neutral-600: #7fb7c9;
-  --color-neutral-500: #bcdeec;
-  --color-neutral-400: #d5eaf2;
-  --color-neutral-300: #e4f1f7;
-  --color-neutral-200: #eff8fb;
+  --color-neutral-950: #17274a;
+  --color-neutral-900: #1e3054;
+  --color-neutral-800: #2e4675;
+  --color-neutral-700: #3a5688;
+  --color-neutral-600: #91a7d9;
+  --color-neutral-500: #b7c7ec;
+  --color-neutral-400: #cdd9f3;
+  --color-neutral-300: #e0e8fa;
+  --color-neutral-200: #edf2fd;
   --color-neutral-100: #ffffff;
   --color-neutral-50: #ffffff;
 }
@@ -30,4 +28,18 @@ html,
 body,
 #root {
   min-height: 100%;
+}
+
+body {
+  background-color: #182848;
+  background-image: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+/* Full-page gradient used by every screen. */
+.app-bg {
+  background-color: #182848;
+  background-image: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+  background-attachment: fixed;
 }

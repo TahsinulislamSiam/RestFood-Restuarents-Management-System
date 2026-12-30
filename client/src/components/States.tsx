@@ -3,7 +3,7 @@
 export function Loading({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="flex items-center gap-3 py-10 text-sm text-neutral-500">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-700 border-t-yellow-400" />
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-700 border-t-cyan-400" />
       {label}
     </div>
   );

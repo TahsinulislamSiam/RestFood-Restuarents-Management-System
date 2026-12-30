@@ -16,11 +16,11 @@ import OrderStatusPage from './pages/customer/OrderStatusPage';
 
 function NotFound() {
   return (
-    <div className="grid min-h-screen place-items-center bg-neutral-950 px-6 text-center text-neutral-300">
+    <div className="grid min-h-screen place-items-center app-bg px-6 text-center text-neutral-300">
       <div>
-        <p className="text-sm uppercase tracking-widest text-yellow-400">404</p>
+        <p className="text-sm uppercase tracking-widest text-cyan-400">404</p>
         <h1 className="mt-2 text-2xl font-semibold text-white">Page not found</h1>
-        <Link to="/" className="mt-4 inline-block text-sm text-yellow-400 underline-offset-4 hover:underline">
+        <Link to="/" className="mt-4 inline-block text-sm text-cyan-400 underline-offset-4 hover:underline">
           Go back
         </Link>
       </div>

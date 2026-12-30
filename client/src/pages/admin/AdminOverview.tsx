@@ -37,7 +37,7 @@ export default function AdminOverview() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Link
           to="/admin/staff"
-          className="rounded-2xl border border-neutral-800 bg-neutral-900 p-5 transition hover:border-yellow-600"
+          className="rounded-2xl border border-neutral-800 bg-neutral-900 p-5 transition hover:border-cyan-600"
         >
           <div className="text-xs uppercase tracking-wide text-neutral-500">Active staff</div>
           <div className="mt-2 text-3xl font-semibold">{activeStaff}</div>
@@ -46,7 +46,7 @@ export default function AdminOverview() {
 
         <Link
           to="/admin/tables"
-          className="rounded-2xl border border-neutral-800 bg-neutral-900 p-5 transition hover:border-yellow-600"
+          className="rounded-2xl border border-neutral-800 bg-neutral-900 p-5 transition hover:border-cyan-600"
         >
           <div className="text-xs uppercase tracking-wide text-neutral-500">Active tables</div>
           <div className="mt-2 text-3xl font-semibold">{activeTables}</div>

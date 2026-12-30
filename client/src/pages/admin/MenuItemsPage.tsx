@@ -192,7 +192,7 @@ export default function MenuItemsPage() {
               minLength={2}
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-cyan-500"
             />
           </label>
 
@@ -204,7 +204,7 @@ export default function MenuItemsPage() {
               value={form.price}
               onChange={(event) => setForm({ ...form, price: event.target.value })}
               placeholder="250.00"
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono outline-none focus:border-cyan-500"
             />
           </label>
 
@@ -215,7 +215,7 @@ export default function MenuItemsPage() {
               maxLength={400}
               value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-cyan-500"
             />
           </label>
 
@@ -225,7 +225,7 @@ export default function MenuItemsPage() {
               required
               value={form.categoryId}
               onChange={(event) => setForm({ ...form, categoryId: event.target.value })}
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-yellow-500"
+              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 outline-none focus:border-cyan-500"
             >
               <option value="" disabled>
                 Choose a category
@@ -243,7 +243,7 @@ export default function MenuItemsPage() {
               type="checkbox"
               checked={form.isAvailable}
               onChange={(event) => setForm({ ...form, isAvailable: event.target.checked })}
-              className="h-4 w-4 accent-yellow-500"
+              className="h-4 w-4 accent-cyan-500"
             />
             <span className="text-neutral-300">Available (not sold out)</span>
           </label>
@@ -283,7 +283,7 @@ export default function MenuItemsPage() {
           <button
             type="submit"
             disabled={saving || !form.categoryId}
-            className="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400 disabled:opacity-60"
+            className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400 disabled:opacity-60"
           >
             {saving ? 'Saving…' : form.id ? 'Save changes' : 'Add to menu'}
           </button>
@@ -305,7 +305,7 @@ export default function MenuItemsPage() {
             value={filterCategory}
             onChange={(event) => setFilterCategory(event.target.value)}
             aria-label="Filter by category"
-            className="rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-yellow-500"
+            className="rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-cyan-500"
           >
             <option value="all">All categories</option>
             {categories.map((category) => (
@@ -319,7 +319,7 @@ export default function MenuItemsPage() {
               type="checkbox"
               checked={showArchived}
               onChange={(event) => setShowArchived(event.target.checked)}
-              className="h-4 w-4 accent-yellow-500"
+              className="h-4 w-4 accent-cyan-500"
             />
             Show archived
           </label>
@@ -391,7 +391,7 @@ export default function MenuItemsPage() {
                           isAvailable: item.isAvailable,
                         })
                       }
-                      className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-yellow-500"
+                      className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-cyan-500"
                     >
                       Edit
                     </button>

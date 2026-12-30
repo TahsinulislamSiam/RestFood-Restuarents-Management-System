@@ -88,14 +88,14 @@ export default function SoldOutBoard({ title, blurb }: { title: string; blurb: s
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search items…"
           aria-label="Search menu items"
-          className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-yellow-500"
+          className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none focus:border-cyan-500"
         />
         <label className="flex items-center gap-2 text-sm text-neutral-400">
           <input
             type="checkbox"
             checked={onlySoldOut}
             onChange={(event) => setOnlySoldOut(event.target.checked)}
-            className="h-4 w-4 accent-yellow-500"
+            className="h-4 w-4 accent-cyan-500"
           />
           Sold out only
         </label>
@@ -113,7 +113,7 @@ export default function SoldOutBoard({ title, blurb }: { title: string; blurb: s
       <div className="space-y-6">
         {groups.map(([categoryName, groupItems]) => (
           <section key={categoryName}>
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-yellow-400">{categoryName}</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-cyan-400">{categoryName}</h2>
             <ul className="mt-2 space-y-2">
               {groupItems.map((item) => (
                 <li

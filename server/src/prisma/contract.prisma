@@ -38,8 +38,13 @@ enum OrderStatus {
 
 enum PaymentMethod {
   @@type("pg/text@1")
-  ONLINE = "ONLINE"
-  CASH   = "CASH"
+  ONLINE    = "ONLINE"
+  CASH      = "CASH"
+  // Mobile banking (online banking).
+  BKASH     = "BKASH"
+  NAGAD     = "NAGAD"
+  // Debit/credit card via DBBL.
+  DBBL_CARD = "DBBL_CARD"
 }
 
 enum PaymentStatus {

@@ -45,15 +45,15 @@ export default function ScanPage() {
   }, [navigate]);
 
   return (
-    <div className="grid min-h-screen place-items-center bg-neutral-950 px-6 py-12 text-neutral-100">
+    <div className="grid min-h-screen place-items-center app-bg px-6 py-12 text-neutral-100">
       <div className="w-full max-w-sm text-center">
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-yellow-500 font-bold text-[#062b3a]">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#062b3a]">
           RF
         </span>
 
         {working ? (
           <div className="mt-6">
-            <div className="mx-auto h-5 w-5 animate-spin rounded-full border-2 border-neutral-700 border-t-yellow-400" />
+            <div className="mx-auto h-5 w-5 animate-spin rounded-full border-2 border-neutral-700 border-t-cyan-400" />
             <p className="mt-3 text-sm text-neutral-400">Opening your table…</p>
           </div>
         ) : (
@@ -63,7 +63,7 @@ export default function ScanPage() {
             </p>
             <Link
               to="/"
-              className="mt-4 inline-block text-sm text-yellow-400 underline-offset-4 hover:underline"
+              className="mt-4 inline-block text-sm text-cyan-400 underline-offset-4 hover:underline"
             >
               Back to the restaurant page
             </Link>
