@@ -449,3 +449,36 @@ npm run test:module4       # 41 assertions, server must be running
 * Sold-out item → 409, item in a hidden category → 409, empty item list → 400.
 * Expired session → 401; receptionist `close-sessions` → CHEF 403, RECEPTIONIST 200, and
   both of A's endpoints return 401 afterwards.
+
+---
+
+# Payment options (bKash / Nagad / DBBL card / hand cash)
+
+Migration `20261230T1947_payment_methods` adds `BKASH`, `NAGAD` and `DBBL_CARD` to the
+`PaymentMethod` enum (alongside the existing `ONLINE` and `CASH`).
+
+## Customer flow
+
+1. On `/order` every dish has an **Add to cart** button. Chosen dishes collect in the cart
+   (sticky bar → **Review order** sheet).
+2. The checkout sheet lists four payment methods: **bKash**, **Nagad**, **DBBL card** and
+   **Hand cash**.
+3. **Place order** creates the order as `PENDING_PAYMENT` (kitchen never sees it yet):
+   * **Hand cash** → straight to `/order/status`; the order stays awaiting payment until a
+     staff member collects the cash.
+   * **bKash / Nagad / DBBL card** → `/order/pay/:orderId` payment screen → **Pay ৳…** calls
+     `POST /api/v1/public/session/orders/:id/pay`, which marks the payment + order `PAID`
+     (and stamps `paidAt`) → `/order/status` shows **Paid — waiting for the kitchen**.
+4. A pending online order also shows a **Pay now** button on `/order/status`, so payment can
+   be completed later.
+
+> The `/pay` endpoint is a **demo gateway**: it approves immediately with a
+> `DEMO-<METHOD>-…` transaction id. Swap in real bKash / Nagad / DBBL gateway credentials
+> later; the order + payment records are already modelled for it.
+
+## API
+
+| Endpoint | Who | Purpose |
+|---|---|---|
+| `POST /api/v1/public/session/orders` | guest cookie + CSRF | body `paymentMethod`: `BKASH` / `NAGAD` / `DBBL_CARD` / `CASH` |
+| `POST /api/v1/public/session/orders/:id/pay` | guest cookie + CSRF | settle an online order → `PAID` (cash orders rejected 400; another session's order → 404) |

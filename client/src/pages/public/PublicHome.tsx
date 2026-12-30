@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError, type PublicCategory, type RestaurantInfo } from '../../lib/api';
 import { EmptyState, ErrorBanner, Loading } from '../../components/States';
+import OrderPage from '../customer/OrderPage';
 
 function formatPrice(price: string) {
   return `৳${price}`;
@@ -14,6 +15,17 @@ export default function PublicHome() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  // A guest who already scanned a table QR (session cookie present) goes
+  // straight into the interactive ordering menu instead of the browse view.
+  const [hasSession, setHasSession] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    api
+      .guestSession()
+      .then(() => setHasSession(true))
+      .catch(() => setHasSession(false));
+  }, []);
 
   async function load() {
     setLoading(true);
@@ -50,6 +62,8 @@ export default function PublicHome() {
       }))
       .filter((category) => category.items.length > 0);
   }, [menu, search, activeCategory]);
+
+  if (hasSession) return <OrderPage />;
 
   return (
     <div className="min-h-screen app-bg text-neutral-100">
@@ -203,10 +217,18 @@ export default function PublicHome() {
                         {item.description && (
                           <p className="mt-1 line-clamp-2 text-xs text-neutral-400">{item.description}</p>
                         )}
-                        {!item.isAvailable && (
+                        {!item.isAvailable ? (
                           <span className="mt-2 inline-block rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300">
                             Sold out
                           </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => navigate('/order')}
+                            className="mt-2 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-[#062b3a] transition hover:bg-cyan-400"
+                          >
+                            Add to cart
+                          </button>
                         )}
                       </div>
                     </li>

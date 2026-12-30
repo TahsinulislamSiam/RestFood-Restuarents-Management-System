@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4bc4b10a7b1a9a4cbd906cc3339964fcb3b5aef82dd245c5032b8a1e4eb734f9'>;
+  StorageHashBase<'860cbc9890e752f0b99ed96d7e038fa7ea5d21bb73752879a35b45af544815a6'>;
 export type ExecutionHash =
   ExecutionHashBase<'f548a85df8922e5d3231755a804e0ab7bffaa3a90e625914d10dcaca65033f2a'>;
 export type ProfileHash =
@@ -314,7 +314,10 @@ type FieldTypeOverrides = {
         };
       };
       readonly Payment: {
-        readonly method: { readonly output: 'ONLINE' | 'CASH'; readonly input: 'ONLINE' | 'CASH' };
+        readonly method: {
+          readonly output: 'ONLINE' | 'CASH' | 'BKASH' | 'NAGAD' | 'DBBL_CARD';
+          readonly input: 'ONLINE' | 'CASH' | 'BKASH' | 'NAGAD' | 'DBBL_CARD';
+        };
         readonly status: {
           readonly output: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
           readonly input: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
@@ -371,7 +374,10 @@ type ColumnTypeOverrides = {
       };
     };
     readonly Payment: {
-      readonly method: { readonly output: 'ONLINE' | 'CASH'; readonly input: 'ONLINE' | 'CASH' };
+      readonly method: {
+        readonly output: 'ONLINE' | 'CASH' | 'BKASH' | 'NAGAD' | 'DBBL_CARD';
+        readonly input: 'ONLINE' | 'CASH' | 'BKASH' | 'NAGAD' | 'DBBL_CARD';
+      };
       readonly status: {
         readonly output: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
         readonly input: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
@@ -1836,7 +1842,7 @@ type ContractBase = Omit<
             };
             readonly PaymentMethod: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['ONLINE', 'CASH'];
+              readonly values: readonly ['ONLINE', 'CASH', 'BKASH', 'NAGAD', 'DBBL_CARD'];
             };
             readonly PaymentStatus: {
               readonly kind: 'valueSet';
@@ -3111,6 +3117,9 @@ type ContractBase = Omit<
             readonly members: readonly [
               { readonly name: 'ONLINE'; readonly value: 'ONLINE' },
               { readonly name: 'CASH'; readonly value: 'CASH' },
+              { readonly name: 'BKASH'; readonly value: 'BKASH' },
+              { readonly name: 'NAGAD'; readonly value: 'NAGAD' },
+              { readonly name: 'DBBL_CARD'; readonly value: 'DBBL_CARD' },
             ];
           };
           readonly PaymentStatus: {
@@ -3152,6 +3161,9 @@ type ContractBase = Omit<
           readonly PaymentMethod: readonly [
             { readonly name: 'ONLINE'; readonly value: 'ONLINE' },
             { readonly name: 'CASH'; readonly value: 'CASH' },
+            { readonly name: 'BKASH'; readonly value: 'BKASH' },
+            { readonly name: 'NAGAD'; readonly value: 'NAGAD' },
+            { readonly name: 'DBBL_CARD'; readonly value: 'DBBL_CARD' },
           ];
           readonly PaymentStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },

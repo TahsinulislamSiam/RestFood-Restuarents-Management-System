@@ -35,7 +35,7 @@ const orderLineSchema = z.object({
 
 const createOrderSchema = z.object({
   items: z.array(orderLineSchema).min(1).max(50),
-  paymentMethod: z.enum(['ONLINE', 'CASH']),
+  paymentMethod: z.enum(['ONLINE', 'CASH', 'BKASH', 'NAGAD', 'DBBL_CARD']),
   note: z.string().trim().max(500).optional(),
   idempotencyKey: z.string().trim().min(8).max(100),
 });
@@ -314,5 +314,58 @@ customerRouter.post(
     }
 
     res.status(201).json({ success: true, data: await orderPayload(orderId) });
+  }),
+);
+
+/** Payment methods the customer app can settle online. */
+const ONLINE_PAY_METHODS = new Set(['BKASH', 'NAGAD', 'DBBL_CARD', 'ONLINE']);
+
+/**
+ * POST /api/v1/public/session/orders/:id/pay
+ *
+ * Demo gateway: for a mobile-banking or card order it approves the payment and
+ * moves the order from PENDING_PAYMENT to PAID (which is what unlocks the
+ * kitchen). Cash orders are settled by staff and cannot be paid here.
+ *
+ * Only the session that owns the order can pay it.
+ */
+customerRouter.post(
+  '/orders/:id/pay',
+  orderLimiter,
+  authenticateGuest,
+  guestCsrfProtection,
+  validate({ params: z.object({ id: z.string().uuid() }) }),
+  asyncHandler(async (req, res) => {
+    const guest = req.guest!;
+    const { id } = req.params as { id: string };
+
+    const order = await db.orm.public.Order.where({ id }).first();
+    if (!order || order.sessionId !== guest.sessionId) {
+      throw AppError.notFound('Order not found');
+    }
+    if (order.status !== 'PENDING_PAYMENT') {
+      throw AppError.conflict('This order is not awaiting payment');
+    }
+
+    const payments = await db.orm.public.Payment.where({ orderId: id }).all();
+    const payment = payments.length > 0 ? payments[payments.length - 1] : null;
+    if (!payment) throw AppError.notFound('No payment record for this order');
+    if (!ONLINE_PAY_METHODS.has(payment.method)) {
+      throw AppError.badRequest('Cash orders are paid to a staff member, not online');
+    }
+    if (payment.status === 'PAID') throw AppError.conflict('This order is already paid');
+
+    const paidAt = new Date();
+    await db.transaction(async (tx) => {
+      await tx.orm.public.Payment.where({ id: payment.id }).updateFirst({
+        status: 'PAID',
+        paidAt,
+        // Demo transaction id — replace with the real gateway id in Module 5.
+        gatewayTransactionId: 'DEMO-' + payment.method + '-' + crypto.randomUUID().slice(0, 8),
+      });
+      await tx.orm.public.Order.where({ id }).updateFirst({ status: 'PAID', paidAt });
+    });
+
+    res.json({ success: true, data: await orderPayload(id) });
   }),
 );

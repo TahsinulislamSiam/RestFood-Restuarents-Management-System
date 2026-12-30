@@ -13,6 +13,7 @@ import PublicHome from './pages/public/PublicHome';
 import ScanPage from './pages/customer/ScanPage';
 import OrderPage from './pages/customer/OrderPage';
 import OrderStatusPage from './pages/customer/OrderStatusPage';
+import PayPage from './pages/customer/PayPage';
 
 function NotFound() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/scan" element={<ScanPage />} />
           <Route path="/order" element={<OrderPage />} />
           <Route path="/order/status" element={<OrderStatusPage />} />
+          <Route path="/order/pay/:orderId" element={<PayPage />} />
 
           {/* Signed-in staff: send them to the dashboard for their role. */}
           <Route element={<ProtectedRoute />}>

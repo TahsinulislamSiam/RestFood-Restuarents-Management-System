@@ -1,0 +1,99 @@
+[
+  {
+    "id": "dropCheckConstraint.Payment.Payment_method_check_f4c664ff",
+    "label": "Drop check constraint \"Payment_method_check_f4c664ff\" on \"Payment\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Payment_method_check_f4c664ff",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Payment_method_check_f4c664ff\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Payment_method_check_f4c664ff",
+          "public",
+          "\"public\".\"Payment\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Payment_method_check_f4c664ff\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Payment_method_check_f4c664ff\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" DROP CONSTRAINT \"Payment_method_check_f4c664ff\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Payment_method_check_f4c664ff\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Payment_method_check_f4c664ff",
+          "public",
+          "\"public\".\"Payment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Payment_method_check_f4c664ff\" on \"Payment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Payment.Payment_method_check_50063f12",
+    "label": "Add check constraint \"Payment_method_check_50063f12\" on \"Payment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Payment_method_check_50063f12",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Payment_method_check_50063f12\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Payment_method_check_50063f12",
+          "public",
+          "\"public\".\"Payment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Payment_method_check_50063f12\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Payment_method_check_50063f12\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" ADD CONSTRAINT \"Payment_method_check_50063f12\" CHECK (\"method\" IN ('ONLINE', 'CASH', 'BKASH', 'NAGAD', 'DBBL_CARD'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Payment_method_check_50063f12\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Payment_method_check_50063f12",
+          "public",
+          "\"public\".\"Payment\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

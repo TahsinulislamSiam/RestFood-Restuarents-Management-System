@@ -96,6 +96,18 @@
               {
                 "name": "CASH",
                 "value": "CASH"
+              },
+              {
+                "name": "BKASH",
+                "value": "BKASH"
+              },
+              {
+                "name": "NAGAD",
+                "value": "NAGAD"
+              },
+              {
+                "name": "DBBL_CARD",
+                "value": "DBBL_CARD"
               }
             ]
           },
@@ -2860,8 +2872,8 @@
             "Payment": {
               "checks": [
                 {
-                  "expression": "\"method\" IN ('ONLINE', 'CASH')",
-                  "name": "Payment_method_check_f4c664ff",
+                  "expression": "\"method\" IN ('ONLINE', 'CASH', 'BKASH', 'NAGAD', 'DBBL_CARD')",
+                  "name": "Payment_method_check_50063f12",
                   "prefix": "Payment_method_check"
                 },
                 {
@@ -3577,7 +3589,10 @@
               "kind": "valueSet",
               "values": [
                 "ONLINE",
-                "CASH"
+                "CASH",
+                "BKASH",
+                "NAGAD",
+                "DBBL_CARD"
               ]
             },
             "PaymentStatus": {
@@ -3611,7 +3626,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4bc4b10a7b1a9a4cbd906cc3339964fcb3b5aef82dd245c5032b8a1e4eb734f9"
+    "storageHash": "860cbc9890e752f0b99ed96d7e038fa7ea5d21bb73752879a35b45af544815a6"
   },
   "execution": {
     "executionHash": "f548a85df8922e5d3231755a804e0ab7bffaa3a90e625914d10dcaca65033f2a",

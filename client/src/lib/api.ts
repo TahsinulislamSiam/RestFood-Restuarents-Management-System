@@ -140,14 +140,14 @@ export type GuestOrder = {
   note: string | null;
   createdAt: string;
   paidAt: string | null;
-  paymentMethod: 'ONLINE' | 'CASH' | null;
+  paymentMethod: 'ONLINE' | 'CASH' | 'BKASH' | 'NAGAD' | 'DBBL_CARD' | null;
   paymentStatus: string | null;
   items: GuestOrderItem[];
 };
 
 export type GuestOrderInput = {
   items: Array<{ menuItemId: string; quantity: number; note?: string }>;
-  paymentMethod: 'ONLINE' | 'CASH';
+  paymentMethod: 'BKASH' | 'NAGAD' | 'DBBL_CARD' | 'CASH' | 'ONLINE';
   note?: string;
   idempotencyKey: string;
 };
@@ -330,6 +330,9 @@ export const api = {
 
   createGuestOrder: (input: GuestOrderInput) =>
     request<GuestOrder>('/public/session/orders', { method: 'POST', body: input, csrf: 'guest' }),
+
+  payGuestOrder: (orderId: string) =>
+    request<GuestOrder>(`/public/session/orders/${orderId}/pay`, { method: 'POST', csrf: 'guest' }),
 
   listStaffMenuItems: () => request<StaffMenuItem[]>('/staff/menu-items'),
 

@@ -23,6 +23,14 @@ const STATUS_STYLE: Record<string, string> = {
   CANCELLED: 'bg-red-500/15 text-red-300',
 };
 
+const PAYMENT_LABEL: Record<string, string> = {
+  BKASH: 'bKash',
+  NAGAD: 'Nagad',
+  DBBL_CARD: 'DBBL card',
+  CASH: 'Hand cash',
+  ONLINE: 'Online payment',
+};
+
 function formatTime(value: string) {
   const date = new Date(value);
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -147,11 +155,22 @@ export default function OrderStatusPage() {
 
               <div className="mt-3 flex items-center justify-between border-t border-neutral-800 pt-3">
                 <span className="text-xs text-neutral-400">
-                  {order.paymentMethod === 'CASH' ? 'Paying cash' : 'Paying online'}
+                  {order.paymentMethod === 'CASH'
+                    ? 'Hand cash'
+                    : `Pay with ${PAYMENT_LABEL[order.paymentMethod ?? ''] ?? 'online payment'}`}
                   {order.paymentStatus ? ` · ${order.paymentStatus.toLowerCase()}` : ''}
                 </span>
                 <span className="font-mono font-semibold">৳{order.total}</span>
               </div>
+
+              {order.status === 'PENDING_PAYMENT' && order.paymentMethod !== 'CASH' && (
+                <Link
+                  to={`/order/pay/${order.id}`}
+                  className="mt-3 block w-full rounded-xl bg-cyan-500 px-4 py-2.5 text-center text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
+                >
+                  Pay now · ৳{order.total}
+                </Link>
+              )}
             </article>
           ))}
         </div>

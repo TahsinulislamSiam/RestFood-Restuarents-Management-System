@@ -36,7 +36,7 @@ export default function OrderPage() {
 
   const [cart, setCart] = useState<Record<string, CartLine>>({});
   const [orderNote, setOrderNote] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'ONLINE' | 'CASH'>('ONLINE');
+  const [paymentMethod, setPaymentMethod] = useState<'BKASH' | 'NAGAD' | 'DBBL_CARD' | 'CASH'>('BKASH');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -130,7 +130,7 @@ export default function OrderPage() {
     setCheckoutError(null);
 
     try {
-      await api.createGuestOrder({
+      const order = await api.createGuestOrder({
         items: lines.map((line) => ({
           menuItemId: line.item.id,
           quantity: line.quantity,
@@ -141,12 +141,13 @@ export default function OrderPage() {
         idempotencyKey: idempotencyKey.current,
       });
 
-      // Success: a fresh key for the next order, then the status page.
+      // Success: a fresh key for the next order. Cash goes straight to the
+      // status page; the online methods open the payment screen first.
       idempotencyKey.current = crypto.randomUUID();
       setCart({});
       setOrderNote('');
       setCheckoutOpen(false);
-      navigate('/order/status', { replace: true });
+      navigate(paymentMethod === 'CASH' ? '/order/status' : `/order/pay/${order.id}`, { replace: true });
     } catch (err) {
       // Keep the key so a retry cannot create a duplicate order.
       setCheckoutError(err instanceof ApiError ? err.message : 'Could not place the order. Please try again.');
@@ -286,7 +287,7 @@ export default function OrderPage() {
                             onClick={() => setQuantity(item.id, 1)}
                             className="ml-auto rounded-lg bg-cyan-500 px-4 py-1.5 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
                           >
-                            Add
+                            Add to cart
                           </button>
                         ) : (
                           <div className="ml-auto flex items-center gap-2">
@@ -418,8 +419,10 @@ export default function OrderPage() {
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {(
                   [
-                    { value: 'ONLINE', label: 'Online' },
-                    { value: 'CASH', label: 'Cash' },
+                    { value: 'BKASH', label: 'bKash' },
+                    { value: 'NAGAD', label: 'Nagad' },
+                    { value: 'DBBL_CARD', label: 'DBBL card' },
+                    { value: 'CASH', label: 'Hand cash' },
                   ] as const
                 ).map((option) => (
                   <label
@@ -443,9 +446,10 @@ export default function OrderPage() {
                 ))}
               </div>
               <p className="mt-2 text-xs text-neutral-500">
-                {paymentMethod === 'ONLINE'
-                  ? 'You will be asked to pay online before the kitchen starts — online payment arrives in the next module.'
-                  : 'Pay cash to the staff member who brings your order.'}
+                {paymentMethod === 'BKASH' && 'You will pay with bKash on the next step. The kitchen starts once payment succeeds.'}
+                {paymentMethod === 'NAGAD' && 'You will pay with Nagad on the next step. The kitchen starts once payment succeeds.'}
+                {paymentMethod === 'DBBL_CARD' && 'You will pay with your DBBL card on the next step. The kitchen starts once payment succeeds.'}
+                {paymentMethod === 'CASH' && 'Pay cash to the staff member who brings your order.'}
               </p>
             </fieldset>
 
