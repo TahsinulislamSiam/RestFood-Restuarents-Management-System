@@ -107,7 +107,7 @@ export default function OrderStatusPage() {
               action={
                 <Link
                   to="/order"
-                  className="inline-block rounded-xl bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-neutral-950 transition hover:bg-yellow-400"
+                  className="inline-block rounded-xl bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400"
                 >
                   Browse the menu
                 </Link>

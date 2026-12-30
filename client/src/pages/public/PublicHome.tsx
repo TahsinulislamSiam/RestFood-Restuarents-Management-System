@@ -63,7 +63,7 @@ export default function PublicHome() {
               className="h-14 w-14 shrink-0 rounded-2xl border border-neutral-800 bg-neutral-900 object-cover"
             />
           ) : (
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-yellow-500 font-bold text-neutral-950">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-yellow-500 font-bold text-[#062b3a]">
               RF
             </div>
           )}
@@ -137,7 +137,7 @@ export default function PublicHome() {
                 onClick={() => setActiveCategory('all')}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   activeCategory === 'all'
-                    ? 'bg-yellow-500 text-neutral-950'
+                    ? 'bg-yellow-500 text-[#062b3a]'
                     : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
                 }`}
               >
@@ -150,7 +150,7 @@ export default function PublicHome() {
                   onClick={() => setActiveCategory(category.id)}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     activeCategory === category.id
-                      ? 'bg-yellow-500 text-neutral-950'
+                      ? 'bg-yellow-500 text-[#062b3a]'
                       : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
                   }`}
                 >

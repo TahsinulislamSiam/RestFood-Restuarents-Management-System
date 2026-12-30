@@ -168,7 +168,7 @@ export default function TablesPage() {
         <button
           type="submit"
           disabled={creating}
-          className="mt-4 rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-yellow-400 disabled:opacity-60"
+          className="mt-4 rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400 disabled:opacity-60"
         >
           {creating ? 'Creating…' : 'Create table'}
         </button>

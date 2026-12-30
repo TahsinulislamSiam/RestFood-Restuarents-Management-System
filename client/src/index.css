@@ -4,6 +4,28 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+/*
+ * Teal theme (#2A7B9B).
+ *
+ * The whole app uses the `neutral-*` scale for its surfaces, borders and text,
+ * so re-tinting that scale changes the theme everywhere without touching every
+ * component: the page background is #2A7B9B, cards and borders are a shade
+ * darker, and text runs from white down to soft teal.
+ */
+@theme {
+  --color-neutral-950: #2a7b9b;
+  --color-neutral-900: #236c8a;
+  --color-neutral-800: #1d5d78;
+  --color-neutral-700: #19526b;
+  --color-neutral-600: #7fb7c9;
+  --color-neutral-500: #bcdeec;
+  --color-neutral-400: #d5eaf2;
+  --color-neutral-300: #e4f1f7;
+  --color-neutral-200: #eff8fb;
+  --color-neutral-100: #ffffff;
+  --color-neutral-50: #ffffff;
+}
+
 html,
 body,
 #root {

@@ -159,7 +159,7 @@ export default function OrderPage() {
     return (
       <div className="grid min-h-screen place-items-center bg-neutral-950 px-6 text-center text-neutral-100">
         <div className="max-w-sm">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-yellow-500 font-bold text-neutral-950">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-yellow-500 font-bold text-[#062b3a]">
             RF
           </span>
           <h1 className="mt-5 text-xl font-semibold">Scan the QR code on your table</h1>
@@ -207,7 +207,7 @@ export default function OrderPage() {
               onClick={() => setActiveCategory('all')}
               className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 activeCategory === 'all'
-                  ? 'bg-yellow-500 text-neutral-950'
+                  ? 'bg-yellow-500 text-[#062b3a]'
                   : 'border border-neutral-800 text-neutral-300'
               }`}
             >
@@ -220,7 +220,7 @@ export default function OrderPage() {
                 onClick={() => setActiveCategory(category.id)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   activeCategory === category.id
-                    ? 'bg-yellow-500 text-neutral-950'
+                    ? 'bg-yellow-500 text-[#062b3a]'
                     : 'border border-neutral-800 text-neutral-300'
                 }`}
               >
@@ -284,7 +284,7 @@ export default function OrderPage() {
                           <button
                             type="button"
                             onClick={() => setQuantity(item.id, 1)}
-                            className="ml-auto rounded-lg bg-yellow-500 px-4 py-1.5 text-sm font-semibold text-neutral-950 transition hover:bg-yellow-400"
+                            className="ml-auto rounded-lg bg-yellow-500 px-4 py-1.5 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400"
                           >
                             Add
                           </button>
@@ -303,7 +303,7 @@ export default function OrderPage() {
                               type="button"
                               aria-label={`Add one ${item.name}`}
                               onClick={() => setQuantity(item.id, quantity + 1)}
-                              className="grid h-8 w-8 place-items-center rounded-lg bg-yellow-500 text-lg leading-none text-neutral-950"
+                              className="grid h-8 w-8 place-items-center rounded-lg bg-yellow-500 text-lg leading-none text-[#062b3a]"
                             >
                               +
                             </button>
@@ -342,7 +342,7 @@ export default function OrderPage() {
             <button
               type="button"
               onClick={() => setCheckoutOpen(true)}
-              className="rounded-xl bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-neutral-950 transition hover:bg-yellow-400"
+              className="rounded-xl bg-yellow-500 px-5 py-2.5 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400"
             >
               Review order
             </button>
@@ -384,7 +384,7 @@ export default function OrderPage() {
                         type="button"
                         aria-label={`Add one ${line.item.name}`}
                         onClick={() => setQuantity(line.item.id, line.quantity + 1)}
-                        className="grid h-7 w-7 place-items-center rounded-lg bg-yellow-500 text-neutral-950"
+                        className="grid h-7 w-7 place-items-center rounded-lg bg-yellow-500 text-[#062b3a]"
                       >
                         +
                       </button>
@@ -460,7 +460,7 @@ export default function OrderPage() {
               type="button"
               onClick={() => void placeOrder()}
               disabled={placing || lines.length === 0}
-              className="mt-4 w-full rounded-xl bg-yellow-500 px-4 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-4 w-full rounded-xl bg-yellow-500 px-4 py-3 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {placing ? 'Placing your order…' : `Place order · ${money(totalCents)}`}
             </button>

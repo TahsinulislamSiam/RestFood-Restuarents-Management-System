@@ -39,7 +39,7 @@ export default function LoginPage() {
     <div className="grid min-h-screen place-items-center bg-neutral-950 px-6 py-12 text-neutral-100">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-yellow-500 font-bold text-neutral-950">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-yellow-500 font-bold text-[#062b3a]">
             RF
           </span>
           <div>
@@ -91,7 +91,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-yellow-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>

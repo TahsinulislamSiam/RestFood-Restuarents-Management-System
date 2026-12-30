@@ -101,6 +101,7 @@ npm install
 npm run contract:emit            # regenerate contract.json / contract.d.ts after schema edits
 npm run db:migrate               # apply migrations/app/* (creates every table)
 npm run seed                     # staff, tables (with QR tokens), menu, one paid demo order
+npx tsx scripts/fetch-food-images.ts   # downloads a real photo for every seeded dish → uploads/menu/
 npm run dev                      # http://localhost:4000
 ```
 
