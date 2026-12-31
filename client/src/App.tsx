@@ -14,6 +14,7 @@ import ScanPage from './pages/customer/ScanPage';
 import OrderPage from './pages/customer/OrderPage';
 import OrderStatusPage from './pages/customer/OrderStatusPage';
 import PayPage from './pages/customer/PayPage';
+import TreeBackdrop from './components/TreeBackdrop';
 
 function NotFound() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <TreeBackdrop />
         <Routes>
           {/* Public restaurant page: info + menu browsing (no auth). */}
           <Route path="/" element={<PublicHome />} />

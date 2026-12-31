@@ -283,7 +283,7 @@ export default function MenuItemsPage() {
           <button
             type="submit"
             disabled={saving || !form.categoryId}
-            className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400 disabled:opacity-60"
+            className="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#141110] transition hover:bg-cyan-400 disabled:opacity-60"
           >
             {saving ? 'Saving…' : form.id ? 'Save changes' : 'Add to menu'}
           </button>

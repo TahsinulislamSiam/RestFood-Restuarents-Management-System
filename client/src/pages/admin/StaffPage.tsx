@@ -150,7 +150,7 @@ export default function StaffPage() {
         <button
           type="submit"
           disabled={creating}
-          className="mt-4 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400 disabled:opacity-60"
+          className="mt-4 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#141110] transition hover:bg-cyan-400 disabled:opacity-60"
         >
           {creating ? 'Creating…' : 'Create staff member'}
         </button>

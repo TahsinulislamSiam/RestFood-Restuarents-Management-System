@@ -126,7 +126,7 @@ export default function PayPage() {
                   type="button"
                   onClick={() => void pay()}
                   disabled={paying}
-                  className="mt-4 w-full rounded-xl bg-cyan-500 px-4 py-3 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-4 w-full rounded-xl bg-cyan-500 px-4 py-3 text-sm font-semibold text-[#141110] transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {paying ? 'Processing payment…' : `Pay ৳${order.total} with ${METHOD_LABEL[order.paymentMethod ?? ''] ?? 'online'}`}
                 </button>
@@ -148,7 +148,7 @@ export default function PayPage() {
                 </p>
                 <Link
                   to="/order/status"
-                  className="mt-4 inline-block w-full rounded-xl bg-cyan-500 px-4 py-3 text-center text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
+                  className="mt-4 inline-block w-full rounded-xl bg-cyan-500 px-4 py-3 text-center text-sm font-semibold text-[#141110] transition hover:bg-cyan-400"
                 >
                   View my orders
                 </Link>

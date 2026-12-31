@@ -77,7 +77,7 @@ export default function PublicHome() {
               className="h-14 w-14 shrink-0 rounded-2xl border border-neutral-800 bg-neutral-900 object-cover"
             />
           ) : (
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#062b3a]">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#141110]">
               RF
             </div>
           )}
@@ -151,7 +151,7 @@ export default function PublicHome() {
                 onClick={() => setActiveCategory('all')}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   activeCategory === 'all'
-                    ? 'bg-cyan-500 text-[#062b3a]'
+                    ? 'bg-cyan-500 text-[#141110]'
                     : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
                 }`}
               >
@@ -164,7 +164,7 @@ export default function PublicHome() {
                   onClick={() => setActiveCategory(category.id)}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     activeCategory === category.id
-                      ? 'bg-cyan-500 text-[#062b3a]'
+                      ? 'bg-cyan-500 text-[#141110]'
                       : 'border border-neutral-800 text-neutral-300 hover:border-neutral-600'
                   }`}
                 >
@@ -210,22 +210,26 @@ export default function PublicHome() {
                       )}
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="font-medium">{item.name}</p>
-                          <p className="shrink-0 font-mono text-sm text-neutral-200">{formatPrice(item.price)}</p>
-                        </div>
+                        <p className="font-medium">{item.name}</p>
                         {item.description && (
                           <p className="mt-1 line-clamp-2 text-xs text-neutral-400">{item.description}</p>
                         )}
-                        {!item.isAvailable ? (
+                        {!item.isAvailable && (
                           <span className="mt-2 inline-block rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300">
                             Sold out
                           </span>
-                        ) : (
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 flex-col items-end gap-2">
+                        <span className="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 font-mono text-base font-bold text-cyan-300">
+                          {formatPrice(item.price)}
+                        </span>
+                        {item.isAvailable && (
                           <button
                             type="button"
                             onClick={() => navigate('/order')}
-                            className="mt-2 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-[#062b3a] transition hover:bg-cyan-400"
+                            className="rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-[#141110] transition hover:bg-cyan-400"
                           >
                             Add to cart
                           </button>
@@ -244,7 +248,7 @@ export default function PublicHome() {
           <div className="mt-4">
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
+              className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-[#141110] transition hover:bg-cyan-400"
             >
               Staff sign in
             </Link>

@@ -115,7 +115,7 @@ export default function OrderStatusPage() {
               action={
                 <Link
                   to="/order"
-                  className="inline-block rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
+                  className="inline-block rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-[#141110] transition hover:bg-cyan-400"
                 >
                   Browse the menu
                 </Link>
@@ -166,7 +166,7 @@ export default function OrderStatusPage() {
               {order.status === 'PENDING_PAYMENT' && order.paymentMethod !== 'CASH' && (
                 <Link
                   to={`/order/pay/${order.id}`}
-                  className="mt-3 block w-full rounded-xl bg-cyan-500 px-4 py-2.5 text-center text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
+                  className="mt-3 block w-full rounded-xl bg-cyan-500 px-4 py-2.5 text-center text-sm font-semibold text-[#141110] transition hover:bg-cyan-400"
                 >
                   Pay now · ৳{order.total}
                 </Link>

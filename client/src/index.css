@@ -1,27 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: 'Playfair Display', Georgia, "Times New Roman", serif;
 }
 
 /*
- * Blue theme: linear-gradient(90deg, #4b6cb7 0%, #182848 100%).
+ * Restaurant-branding theme (from the menu design reference).
  *
- * The page background is that gradient (see `.app-bg`); the `neutral-*` scale
- * is re-tinted navy so cards, borders, inputs and text all sit on it cleanly.
+ * Deep warm charcoal surfaces, cream text and muted gold accents, with serif
+ * display headings. The whole app already uses `neutral-*` for surfaces/text
+ * and `cyan-*` for the accent, so re-tinting those two scales restyles every
+ * screen at once.
  */
 @theme {
-  --color-neutral-950: #17274a;
-  --color-neutral-900: #1e3054;
-  --color-neutral-800: #2e4675;
-  --color-neutral-700: #3a5688;
-  --color-neutral-600: #91a7d9;
-  --color-neutral-500: #b7c7ec;
-  --color-neutral-400: #cdd9f3;
-  --color-neutral-300: #e0e8fa;
-  --color-neutral-200: #edf2fd;
-  --color-neutral-100: #ffffff;
+  /* Charcoal surfaces + cream text */
+  --color-neutral-950: #141110;
+  --color-neutral-900: #1d1815;
+  --color-neutral-800: #2c2520;
+  --color-neutral-700: #3a312b;
+  --color-neutral-600: #7d7268;
+  --color-neutral-500: #a9a5a2;
+  --color-neutral-400: #c5c1be;
+  --color-neutral-300: #dedbd8;
+  --color-neutral-200: #efedea;
+  --color-neutral-100: #fffefb;
   --color-neutral-50: #ffffff;
+
+  /* Gold accent (replaces the old cyan scale) */
+  --color-cyan-200: #f0dfb3;
+  --color-cyan-300: #e8cf8c;
+  --color-cyan-400: #d9b354;
+  --color-cyan-500: #c9a227;
+  --color-cyan-600: #a8861f;
+  --color-cyan-700: #7d6417;
+  --color-cyan-800: #5c4a12;
+  --color-cyan-900: #3e3210;
+  --color-cyan-950: #241d09;
 }
 
 html,
@@ -31,15 +47,115 @@ body,
 }
 
 body {
-  background-color: #182848;
-  background-image: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+  background-color: #0d0b09;
+  background-image: linear-gradient(160deg, #1e1915 0%, #0b0906 100%);
   background-attachment: fixed;
   background-size: cover;
+  color: #fffefb;
 }
 
-/* Full-page gradient used by every screen. */
+/* Full-page background used by every screen. */
 .app-bg {
-  background-color: #182848;
-  background-image: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+  background-color: #0d0b09;
+  background-image: linear-gradient(160deg, #1e1915 0%, #0b0906 100%);
   background-attachment: fixed;
+}
+
+/* Elegant serif headings, like a printed restaurant menu. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+/* ── Decorative tree animation ─────────────────────────────────── */
+
+.tree-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tree-sway {
+  position: absolute;
+  bottom: -36px;
+  height: 300px;
+  width: 300px;
+  opacity: 0.14;
+  transform-origin: 50% 100%;
+  animation: tree-sway 8s ease-in-out infinite;
+}
+
+.tree-left {
+  left: -70px;
+}
+
+.tree-right {
+  right: -70px;
+  animation-delay: -3.5s;
+  transform: scaleX(-1);
+}
+
+@keyframes tree-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+.tree-right {
+  animation-name: tree-sway-flipped;
+}
+
+@keyframes tree-sway-flipped {
+  0%,
+  100% {
+    transform: scaleX(-1) rotate(-1.6deg);
+  }
+  50% {
+    transform: scaleX(-1) rotate(1.8deg);
+  }
+}
+
+.leaf-fall {
+  position: absolute;
+  top: -24px;
+  display: block;
+  opacity: 0;
+  animation-name: leaf-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes leaf-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(56px, 108vh, 0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-sway,
+  .leaf-fall {
+    animation: none;
+  }
+  .leaf-fall {
+    display: none;
+  }
 }

@@ -47,7 +47,7 @@ export default function ScanPage() {
   return (
     <div className="grid min-h-screen place-items-center app-bg px-6 py-12 text-neutral-100">
       <div className="w-full max-w-sm text-center">
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#062b3a]">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#141110]">
           RF
         </span>
 

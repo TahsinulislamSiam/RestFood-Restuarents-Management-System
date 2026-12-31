@@ -160,7 +160,7 @@ export default function OrderPage() {
     return (
       <div className="grid min-h-screen place-items-center app-bg px-6 text-center text-neutral-100">
         <div className="max-w-sm">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#062b3a]">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#141110]">
             RF
           </span>
           <h1 className="mt-5 text-xl font-semibold">Scan the QR code on your table</h1>
@@ -208,7 +208,7 @@ export default function OrderPage() {
               onClick={() => setActiveCategory('all')}
               className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 activeCategory === 'all'
-                  ? 'bg-cyan-500 text-[#062b3a]'
+                  ? 'bg-cyan-500 text-[#141110]'
                   : 'border border-neutral-800 text-neutral-300'
               }`}
             >
@@ -221,7 +221,7 @@ export default function OrderPage() {
                 onClick={() => setActiveCategory(category.id)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   activeCategory === category.id
-                    ? 'bg-cyan-500 text-[#062b3a]'
+                    ? 'bg-cyan-500 text-[#141110]'
                     : 'border border-neutral-800 text-neutral-300'
                 }`}
               >
@@ -266,50 +266,53 @@ export default function OrderPage() {
                           />
                         )}
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <p className="font-medium">{item.name}</p>
-                            <p className="shrink-0 font-mono text-sm text-neutral-200">৳{item.price}</p>
-                          </div>
+                          <p className="font-medium">{item.name}</p>
                           {item.description && (
                             <p className="mt-0.5 line-clamp-2 text-xs text-neutral-400">{item.description}</p>
                           )}
+                          {!item.isAvailable && (
+                            <span className="mt-2 inline-block rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300">
+                              Sold out
+                            </span>
+                          )}
                         </div>
-                      </div>
 
-                      <div className="mt-3 flex items-center justify-between gap-3">
-                        {!item.isAvailable ? (
-                          <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300">
-                            Sold out
+                        <div className="flex shrink-0 flex-col items-end gap-2">
+                          <span className="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 font-mono text-base font-bold text-cyan-300">
+                            ৳{item.price}
                           </span>
-                        ) : quantity === 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => setQuantity(item.id, 1)}
-                            className="ml-auto rounded-lg bg-cyan-500 px-4 py-1.5 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
-                          >
-                            Add to cart
-                          </button>
-                        ) : (
-                          <div className="ml-auto flex items-center gap-2">
-                            <button
-                              type="button"
-                              aria-label={`Remove one ${item.name}`}
-                              onClick={() => setQuantity(item.id, quantity - 1)}
-                              className="grid h-8 w-8 place-items-center rounded-lg border border-neutral-700 text-lg leading-none text-neutral-200"
-                            >
-                              −
-                            </button>
-                            <span className="w-6 text-center font-mono text-sm">{quantity}</span>
-                            <button
-                              type="button"
-                              aria-label={`Add one ${item.name}`}
-                              onClick={() => setQuantity(item.id, quantity + 1)}
-                              className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-500 text-lg leading-none text-[#062b3a]"
-                            >
-                              +
-                            </button>
-                          </div>
-                        )}
+
+                          {item.isAvailable &&
+                            (quantity === 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => setQuantity(item.id, 1)}
+                                className="rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-[#141110] transition hover:bg-cyan-400"
+                              >
+                                Add to cart
+                              </button>
+                            ) : (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  aria-label={`Remove one ${item.name}`}
+                                  onClick={() => setQuantity(item.id, quantity - 1)}
+                                  className="grid h-8 w-8 place-items-center rounded-lg border border-neutral-700 text-lg leading-none text-neutral-200"
+                                >
+                                  −
+                                </button>
+                                <span className="w-5 text-center font-mono text-sm">{quantity}</span>
+                                <button
+                                  type="button"
+                                  aria-label={`Add one ${item.name}`}
+                                  onClick={() => setQuantity(item.id, quantity + 1)}
+                                  className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-500 text-lg leading-none text-[#141110]"
+                                >
+                                  +
+                                </button>
+                              </div>
+                            ))}
+                        </div>
                       </div>
 
                       {quantity > 0 && (
@@ -343,7 +346,7 @@ export default function OrderPage() {
             <button
               type="button"
               onClick={() => setCheckoutOpen(true)}
-              className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400"
+              className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-[#141110] transition hover:bg-cyan-400"
             >
               Review order
             </button>
@@ -385,7 +388,7 @@ export default function OrderPage() {
                         type="button"
                         aria-label={`Add one ${line.item.name}`}
                         onClick={() => setQuantity(line.item.id, line.quantity + 1)}
-                        className="grid h-7 w-7 place-items-center rounded-lg bg-cyan-500 text-[#062b3a]"
+                        className="grid h-7 w-7 place-items-center rounded-lg bg-cyan-500 text-[#141110]"
                       >
                         +
                       </button>
@@ -464,7 +467,7 @@ export default function OrderPage() {
               type="button"
               onClick={() => void placeOrder()}
               disabled={placing || lines.length === 0}
-              className="mt-4 w-full rounded-xl bg-cyan-500 px-4 py-3 text-sm font-semibold text-[#062b3a] transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-4 w-full rounded-xl bg-cyan-500 px-4 py-3 text-sm font-semibold text-[#141110] transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {placing ? 'Placing your order…' : `Place order · ${money(totalCents)}`}
             </button>
