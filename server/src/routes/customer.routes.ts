@@ -144,15 +144,18 @@ customerRouter.post(
 /**
  * POST /api/v1/public/session/demo
  *
- * Development helper: opens a normal table session at the first active table
+ * Helper for demos: opens a normal table session at the first active table
  * without needing the QR code, so the ordering + payment flow can be tried on a
- * desktop. Disabled when NODE_ENV=production.
+ * desktop. Available outside production, or in production when
+ * DEMO_SESSION_ENABLED=true.
  */
 customerRouter.post(
   '/demo',
   guestSessionLimiter,
   asyncHandler(async (_req, res) => {
-    if (env.NODE_ENV === 'production') throw AppError.notFound('Not found');
+    if (env.NODE_ENV === 'production' && !env.DEMO_SESSION_ENABLED) {
+      throw AppError.notFound('Not found');
+    }
 
     const tables = await db.orm.public.Table.orderBy((table) => table.number.asc()).all();
     const table = tables.find((row) => row.isActive);

@@ -11,6 +11,12 @@ const booleanish = z
   .default('true')
   .transform((value) => value === 'true' || value === '1' || value === 'TRUE');
 
+/** Same idea, but off unless the variable is explicitly set to true. */
+const booleanishFalse = z
+  .string()
+  .default('false')
+  .transform((value) => value === 'true' || value === '1' || value === 'TRUE');
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
@@ -57,6 +63,12 @@ const envSchema = z.object({
   PUBLIC_SCAN_URL: z.string().url().default('http://localhost:5173/scan'),
   /** How long a customer's scanned-table session stays valid. */
   GUEST_SESSION_TTL_HOURS: z.coerce.number().positive().max(24).default(3),
+  /**
+   * Allows POST /public/session/demo (open a session without a QR scan).
+   * Always available outside production; set to true to enable it on a live
+   * demo site where visitors have no printed table QR code.
+   */
+  DEMO_SESSION_ENABLED: booleanishFalse,
 
   // ── Rate limiting ───────────────────────────────────────────────
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),

@@ -7,6 +7,8 @@ dist/
 .claude/
 .cursor/
 .devin/
-uploads/
+uploads/*
+!uploads/menu/
+!uploads/branding/
 
 .vercel

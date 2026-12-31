@@ -42,15 +42,23 @@ export default function OrderPage() {
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [startingDemo, setStartingDemo] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
 
-  /** Dev helper: open a session at the first table so the flow works without a QR scan. */
+  /** Demo helper: open a session at the first table without needing a QR scan. */
   async function startDemoSession() {
     setStartingDemo(true);
+    setDemoError(null);
     try {
       await api.demoGuestSession();
       await load();
-    } catch {
-      // leave the message on screen
+    } catch (err) {
+      setDemoError(
+        err instanceof ApiError && err.status === 404
+          ? 'Demo sessions are disabled on this server. Scan the QR code on your table instead.'
+          : err instanceof ApiError
+            ? err.message
+            : 'Could not open a demo table session.',
+      );
     } finally {
       setStartingDemo(false);
     }
@@ -195,6 +203,11 @@ export default function OrderPage() {
           >
             {startingDemo ? 'Opening a table…' : 'Open a demo table session'}
           </button>
+          {demoError && (
+            <p role="alert" className="mt-3 text-xs text-red-300">
+              {demoError}
+            </p>
+          )}
           <Link to="/" className="mt-4 inline-block text-sm text-cyan-400 underline-offset-4 hover:underline">
             View the restaurant page
           </Link>
