@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom';
 import { HOME_BY_ROLE, useAuth } from '../auth/AuthContext';
 import SoldOutBoard from './staff/SoldOutBoard';
 import TableSessionsPanel from './staff/TableSessionsPanel';
+import KitchenQueue from './staff/KitchenQueue';
 
 /** Sends a signed-in user to the dashboard that belongs to their role. */
 export function RoleHome() {
@@ -43,10 +44,13 @@ export function ReceptionDashboard() {
 
 export function ChefDashboard() {
   return (
-    <SoldOutBoard
-      title="Kitchen"
-      blurb="Flip anything you have run out of. Tickets sent by reception arrive in the next module."
-    />
+    <div className="space-y-10">
+      <KitchenQueue />
+      <SoldOutBoard
+        title="Sold-out board"
+        blurb="Flip anything you have run out of. Sold-out dishes disappear from the customer menu immediately."
+      />
+    </div>
   );
 }
 

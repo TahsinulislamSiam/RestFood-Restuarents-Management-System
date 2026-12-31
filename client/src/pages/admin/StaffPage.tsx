@@ -156,8 +156,8 @@ export default function StaffPage() {
         </button>
       </form>
 
-      <section className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900">
-        <table className="w-full text-left text-sm">
+      <section className="overflow-x-auto rounded-2xl border border-neutral-800 bg-neutral-900">
+        <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-neutral-950/60 text-xs uppercase tracking-wide text-neutral-500">
             <tr>
               <th className="px-5 py-3 font-medium">Name</th>

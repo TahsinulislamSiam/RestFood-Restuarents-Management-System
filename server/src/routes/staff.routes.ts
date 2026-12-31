@@ -145,3 +145,76 @@ staffRouter.post(
     res.json({ success: true, data: { tableId: id, closed: openSessions.length } });
   }),
 );
+
+// ─────────────────────────────────────────────────────────────
+// Kitchen queue — only orders that have been paid for appear here.
+// ─────────────────────────────────────────────────────────────
+
+/** GET /api/v1/staff/orders — paid tickets waiting in the kitchen (ADMIN + CHEF). */
+staffRouter.get(
+  '/orders',
+  requireRole('ADMIN', 'CHEF'),
+  asyncHandler(async (_req, res) => {
+    const orders = await db.orm.public.Order
+      .where({ status: 'SENT_TO_KITCHEN' })
+      .orderBy((order) => order.sentToKitchenAt.asc())
+      .all();
+
+    const [sessions, tables] = await Promise.all([
+      db.orm.public.TableSession.all(),
+      db.orm.public.Table.all(),
+    ]);
+    const sessionById = new Map(sessions.map((session) => [session.id, session]));
+    const tableById = new Map(tables.map((table) => [table.id, table]));
+
+    const payload = [];
+    for (const order of orders) {
+      const items = await db.orm.public.OrderItem.where({ orderId: order.id }).all();
+      const session = sessionById.get(order.sessionId);
+      const table = session ? tableById.get(session.tableId) : undefined;
+
+      payload.push({
+        id: order.id,
+        code: order.code,
+        status: order.status,
+        tableNumber: table ? table.number : null,
+        note: order.note,
+        sentToKitchenAt: order.sentToKitchenAt,
+        createdAt: order.createdAt,
+        items: items.map((item) => ({
+          id: item.id,
+          name: item.nameSnapshot,
+          quantity: item.quantity,
+          note: item.note,
+        })),
+      });
+    }
+
+    res.json({ success: true, data: payload });
+  }),
+);
+
+/** POST /api/v1/staff/orders/:id/ready — chef marks a ticket as prepared (ADMIN + CHEF). */
+staffRouter.post(
+  '/orders/:id/ready',
+  requireRole('ADMIN', 'CHEF'),
+  validate({ params: idParam }),
+  asyncHandler(async (req, res) => {
+    const { id } = req.params as z.infer<typeof idParam>;
+
+    const order = await db.orm.public.Order.where({ id }).first();
+    if (!order) throw AppError.notFound('Order not found');
+    if (order.status !== 'SENT_TO_KITCHEN') {
+      throw AppError.conflict('This order is not in the kitchen queue');
+    }
+
+    const updated = await db.orm.public.Order
+      .where({ id })
+      .updateFirst({ status: 'READY', readyAt: new Date(), markedReadyBy: req.staff!.id });
+
+    res.json({
+      success: true,
+      data: { id, code: order.code, status: 'READY', readyAt: updated?.readyAt ?? null },
+    });
+  }),
+);

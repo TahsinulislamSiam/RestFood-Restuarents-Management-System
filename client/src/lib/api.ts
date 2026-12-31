@@ -130,6 +130,24 @@ export type GuestOrderItem = {
   note: string | null;
 };
 
+export type KitchenOrderItem = {
+  id: string;
+  name: string;
+  quantity: number;
+  note: string | null;
+};
+
+export type KitchenOrder = {
+  id: string;
+  code: string;
+  status: string;
+  tableNumber: string | null;
+  note: string | null;
+  sentToKitchenAt: string | null;
+  createdAt: string;
+  items: KitchenOrderItem[];
+};
+
 export type GuestOrder = {
   id: string;
   code: string;
@@ -325,6 +343,9 @@ export const api = {
 
   guestSession: () => request<GuestSessionInfo>('/public/session'),
 
+  /** Dev helper: open a session at the first active table without a QR scan. */
+  demoGuestSession: () => request<GuestSessionInfo>('/public/session/demo', { method: 'POST', csrf: 'guest' }),
+
   guestOrders: () =>
     request<{ tableNumber: string; sessionExpiresAt: string; orders: GuestOrder[] }>('/public/session/orders'),
 
@@ -335,6 +356,14 @@ export const api = {
     request<GuestOrder>(`/public/session/orders/${orderId}/pay`, { method: 'POST', csrf: 'guest' }),
 
   listStaffMenuItems: () => request<StaffMenuItem[]>('/staff/menu-items'),
+
+  // ── staff: kitchen queue ─────────────────────────────────────
+  listKitchenOrders: () => request<KitchenOrder[]>('/staff/orders'),
+
+  markOrderReady: (id: string) =>
+    request<{ id: string; code: string; status: string; readyAt: string | null }>(`/staff/orders/${id}/ready`, {
+      method: 'POST',
+    }),
 
   listSessionTables: () =>
     request<Array<{ id: string; number: string; seats: number; location: string | null; isActive: boolean; openSessions: number }>>(

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { db } from '../prisma/db.js';
 import { AppError, asyncHandler } from '../lib/errors.js';
 import { generateCsrfToken, sha256Hex } from '../lib/crypto.js';
@@ -115,6 +116,47 @@ customerRouter.post(
     if (!table || !table.isActive) {
       throw AppError.notFound('This QR code is not valid. Please ask a member of staff for help.');
     }
+
+    const guestSecret = generateGuestToken();
+    const csrfSecret = generateCsrfToken();
+
+    const session = await db.orm.public.TableSession.create({
+      tableId: table.id,
+      guestToken: guestSecret,
+      csrfHash: sha256Hex(csrfSecret),
+      expiresAt: new Date(Date.now() + GUEST_SESSION_TTL_MS),
+    });
+
+    res.cookie(GUEST_SESSION_COOKIE, guestSecret, guestSessionCookieOptions());
+    res.cookie(GUEST_CSRF_COOKIE, csrfSecret, guestCsrfCookieOptions());
+
+    res.status(201).json({
+      success: true,
+      data: {
+        tableNumber: table.number,
+        openedAt: session.openedAt,
+        expiresAt: session.expiresAt,
+      },
+    });
+  }),
+);
+
+/**
+ * POST /api/v1/public/session/demo
+ *
+ * Development helper: opens a normal table session at the first active table
+ * without needing the QR code, so the ordering + payment flow can be tried on a
+ * desktop. Disabled when NODE_ENV=production.
+ */
+customerRouter.post(
+  '/demo',
+  guestSessionLimiter,
+  asyncHandler(async (_req, res) => {
+    if (env.NODE_ENV === 'production') throw AppError.notFound('Not found');
+
+    const tables = await db.orm.public.Table.orderBy((table) => table.number.asc()).all();
+    const table = tables.find((row) => row.isActive);
+    if (!table) throw AppError.notFound('No active table to open a session at');
 
     const guestSecret = generateGuestToken();
     const csrfSecret = generateCsrfToken();
@@ -363,7 +405,10 @@ customerRouter.post(
         // Demo transaction id — replace with the real gateway id in Module 5.
         gatewayTransactionId: 'DEMO-' + payment.method + '-' + crypto.randomUUID().slice(0, 8),
       });
-      await tx.orm.public.Order.where({ id }).updateFirst({ status: 'PAID', paidAt });
+      // Payment is in: the ticket now goes straight to the kitchen.
+      await tx.orm.public.Order
+        .where({ id })
+        .updateFirst({ status: 'SENT_TO_KITCHEN', paidAt, sentToKitchenAt: paidAt });
     });
 
     res.json({ success: true, data: await orderPayload(id) });

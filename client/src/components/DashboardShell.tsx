@@ -39,7 +39,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen app-bg text-neutral-100">
       <header className="sticky top-0 z-10 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-500 text-sm font-bold text-[#141110]">
               RF
@@ -47,8 +47,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             <span className="font-semibold tracking-tight">RestFood</span>
           </Link>
 
-          <div className="flex items-center gap-4 text-sm">
-            <div className="text-right">
+          <div className="flex items-center gap-3 text-sm sm:gap-4">
+            <div className="hidden text-right sm:block">
               <div className="font-medium">{staff?.name}</div>
               <div className="text-xs uppercase tracking-wide text-cyan-400">
                 {staff ? (ROLE_LABEL[staff.role] ?? staff.role) : ''}
@@ -65,7 +65,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-8 md:flex-row">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row md:py-8">
         <nav className="flex shrink-0 gap-2 md:w-52 md:flex-col">
           {navItems.map((item) => (
             <NavLink

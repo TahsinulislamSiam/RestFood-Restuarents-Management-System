@@ -27,7 +27,7 @@ const PAYMENT_LABEL: Record<string, string> = {
   BKASH: 'bKash',
   NAGAD: 'Nagad',
   DBBL_CARD: 'DBBL card',
-  CASH: 'Hand cash',
+  CASH: 'Cash on Hand',
   ONLINE: 'Online payment',
 };
 
@@ -89,7 +89,7 @@ export default function OrderStatusPage() {
 
   return (
     <div className="min-h-screen app-bg pb-16 text-neutral-100">
-      <div className="mx-auto max-w-md px-4 pt-6 sm:px-6">
+      <div className="mx-auto max-w-md px-4 pt-6 sm:px-6 md:max-w-3xl">
         <header className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-widest text-cyan-400">Your table</p>
@@ -124,7 +124,7 @@ export default function OrderStatusPage() {
           </div>
         )}
 
-        <div className="mt-5 space-y-4">
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
           {orders.map((order) => (
             <article key={order.id} className="rounded-2xl border border-neutral-800 bg-neutral-900 p-4">
               <div className="flex items-center justify-between gap-2">
@@ -156,7 +156,7 @@ export default function OrderStatusPage() {
               <div className="mt-3 flex items-center justify-between border-t border-neutral-800 pt-3">
                 <span className="text-xs text-neutral-400">
                   {order.paymentMethod === 'CASH'
-                    ? 'Hand cash'
+                    ? 'Cash on Hand'
                     : `Pay with ${PAYMENT_LABEL[order.paymentMethod ?? ''] ?? 'online payment'}`}
                   {order.paymentStatus ? ` · ${order.paymentStatus.toLowerCase()}` : ''}
                 </span>

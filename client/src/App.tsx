@@ -15,6 +15,7 @@ import OrderPage from './pages/customer/OrderPage';
 import OrderStatusPage from './pages/customer/OrderStatusPage';
 import PayPage from './pages/customer/PayPage';
 import TreeBackdrop from './components/TreeBackdrop';
+import { ToastProvider } from './components/Toast';
 
 function NotFound() {
   return (
@@ -33,9 +34,10 @@ function NotFound() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <TreeBackdrop />
-        <Routes>
+      <ToastProvider>
+        <AuthProvider>
+          <TreeBackdrop />
+          <Routes>
           {/* Public restaurant page: info + menu browsing (no auth). */}
           <Route path="/" element={<PublicHome />} />
           <Route path="/login" element={<LoginPage />} />
@@ -73,8 +75,9 @@ export default function App() {
           </Route>
 
           <Route path="*" element={<NotFound />} />
-        </Routes>
-      </AuthProvider>
+          </Routes>
+        </AuthProvider>
+      </ToastProvider>
     </BrowserRouter>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError, type GuestSessionInfo, type PublicCategory } from '../../lib/api';
 import { EmptyState, ErrorBanner, Loading } from '../../components/States';
+import { useToast } from '../../components/Toast';
 
 type CartLine = { quantity: number; note: string };
 
@@ -40,6 +41,20 @@ export default function OrderPage() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [startingDemo, setStartingDemo] = useState(false);
+
+  /** Dev helper: open a session at the first table so the flow works without a QR scan. */
+  async function startDemoSession() {
+    setStartingDemo(true);
+    try {
+      await api.demoGuestSession();
+      await load();
+    } catch {
+      // leave the message on screen
+    } finally {
+      setStartingDemo(false);
+    }
+  }
 
   // One key per checkout attempt: a retry or double click reuses it, so the
   // server returns the same order instead of creating a second one.
@@ -124,6 +139,8 @@ export default function OrderPage() {
       .filter((category) => category.items.length > 0);
   }, [menu, search, activeCategory]);
 
+  const toast = useToast();
+
   async function placeOrder() {
     if (!session || lines.length === 0 || placing) return;
     setPlacing(true);
@@ -147,7 +164,12 @@ export default function OrderPage() {
       setCart({});
       setOrderNote('');
       setCheckoutOpen(false);
-      navigate(paymentMethod === 'CASH' ? '/order/status' : `/order/pay/${order.id}`, { replace: true });
+      if (paymentMethod === 'CASH') {
+        toast.show(`Order #${order.code} placed — pay cash on hand to a staff member`, 'info');
+        navigate('/order/status', { replace: true });
+      } else {
+        navigate(`/order/pay/${order.id}`, { replace: true });
+      }
     } catch (err) {
       // Keep the key so a retry cannot create a duplicate order.
       setCheckoutError(err instanceof ApiError ? err.message : 'Could not place the order. Please try again.');
@@ -167,6 +189,14 @@ export default function OrderPage() {
           <p className="mt-2 text-sm text-neutral-400">
             Your table session is missing or has ended. Scan the QR code on your table to start a new one.
           </p>
+          <button
+            type="button"
+            onClick={() => void startDemoSession()}
+            disabled={startingDemo}
+            className="mt-4 w-full rounded-xl bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-[#141110] transition hover:bg-cyan-400 disabled:opacity-60"
+          >
+            {startingDemo ? 'Opening a table…' : 'Open a demo table session'}
+          </button>
           <Link to="/" className="mt-4 inline-block text-sm text-cyan-400 underline-offset-4 hover:underline">
             View the restaurant page
           </Link>
@@ -177,7 +207,7 @@ export default function OrderPage() {
 
   return (
     <div className="min-h-screen app-bg pb-32 text-neutral-100">
-      <div className="mx-auto max-w-md px-4 pt-6 sm:px-6">
+      <div className="mx-auto max-w-md px-4 pt-6 sm:px-6 md:max-w-2xl lg:max-w-4xl">
         <header className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-widest text-cyan-400">Ordering</p>
@@ -245,7 +275,7 @@ export default function OrderPage() {
           {visible.map((category) => (
             <section key={category.id}>
               <h2 className="text-xs font-semibold uppercase tracking-wide text-cyan-400">{category.name}</h2>
-              <ul className="mt-2 space-y-2">
+              <ul className="mt-2 grid gap-2 md:grid-cols-2">
                 {category.items.map((item) => {
                   const line = cart[item.id];
                   const quantity = line?.quantity ?? 0;
@@ -336,7 +366,7 @@ export default function OrderPage() {
       {/* Sticky cart bar */}
       {itemCount > 0 && !checkoutOpen && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-800 bg-neutral-900/95 p-4 backdrop-blur">
-          <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-md items-center justify-between gap-3 md:max-w-2xl lg:max-w-4xl">
             <div>
               <p className="text-xs text-neutral-400">
                 {itemCount} item{itemCount === 1 ? '' : 's'}
@@ -357,7 +387,7 @@ export default function OrderPage() {
       {/* Checkout sheet */}
       {checkoutOpen && (
         <div className="fixed inset-x-0 bottom-0 z-30 max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-neutral-800 bg-neutral-900 p-4">
-          <div className="mx-auto max-w-md">
+          <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-4xl">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Your order</h2>
               <button
@@ -425,7 +455,7 @@ export default function OrderPage() {
                     { value: 'BKASH', label: 'bKash' },
                     { value: 'NAGAD', label: 'Nagad' },
                     { value: 'DBBL_CARD', label: 'DBBL card' },
-                    { value: 'CASH', label: 'Hand cash' },
+                    { value: 'CASH', label: 'Cash on Hand' },
                   ] as const
                 ).map((option) => (
                   <label

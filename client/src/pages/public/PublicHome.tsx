@@ -27,6 +27,24 @@ export default function PublicHome() {
       .catch(() => setHasSession(false));
   }, []);
 
+  /**
+   * "Add to cart" from the public page: make sure this browser has a table
+   * session first (scan cookie, or a dev demo session) so /order never lands
+   * on the "session ended" screen.
+   */
+  async function openOrdering() {
+    try {
+      await api.guestSession();
+    } catch {
+      try {
+        await api.demoGuestSession();
+      } catch {
+        // fall through — /order shows the scan instructions
+      }
+    }
+    navigate('/order');
+  }
+
   async function load() {
     setLoading(true);
     setError(null);
@@ -67,7 +85,7 @@ export default function PublicHome() {
 
   return (
     <div className="min-h-screen app-bg text-neutral-100">
-      <div className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6 lg:max-w-5xl">
         {/* Restaurant header */}
         <header className="flex items-start gap-4">
           {info?.logoUrl ? (
@@ -188,7 +206,7 @@ export default function PublicHome() {
             {visible.map((category) => (
               <div key={category.id}>
                 <h3 className="text-sm font-semibold uppercase tracking-wide text-cyan-400">{category.name}</h3>
-                <ul className="mt-3 space-y-3">
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {category.items.map((item) => (
                     <li
                       key={item.id}
@@ -228,7 +246,7 @@ export default function PublicHome() {
                         {item.isAvailable && (
                           <button
                             type="button"
-                            onClick={() => navigate('/order')}
+                            onClick={() => void openOrdering()}
                             className="rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-[#141110] transition hover:bg-cyan-400"
                           >
                             Add to cart

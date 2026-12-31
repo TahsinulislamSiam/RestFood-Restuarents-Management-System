@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, ApiError, type GuestOrder } from '../../lib/api';
 import { ErrorBanner, Loading } from '../../components/States';
+import { useToast } from '../../components/Toast';
 
 const METHOD_LABEL: Record<string, string> = {
   BKASH: 'bKash',
   NAGAD: 'Nagad',
   DBBL_CARD: 'DBBL card',
   ONLINE: 'Online payment',
-  CASH: 'Hand cash',
+  CASH: 'Cash on Hand',
 };
 
 const METHOD_HINT: Record<string, string> = {
@@ -27,6 +28,7 @@ const METHOD_HINT: Record<string, string> = {
 export default function PayPage() {
   const { orderId = '' } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [order, setOrder] = useState<GuestOrder | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,6 +63,7 @@ export default function PayPage() {
     setError(null);
     try {
       await api.payGuestOrder(order.id);
+      toast.show(`Payment confirmed — order #${order.code} is on its way to the kitchen`, 'success');
       navigate('/order/status', { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Payment could not be completed. Please try again.');
@@ -87,7 +90,7 @@ export default function PayPage() {
 
   return (
     <div className="min-h-screen app-bg pb-16 text-neutral-100">
-      <div className="mx-auto max-w-md px-4 pt-8 sm:px-6">
+      <div className="mx-auto max-w-md px-4 pt-8 sm:px-6 md:max-w-xl">
         <p className="text-xs uppercase tracking-widest text-cyan-400">Payment</p>
         <h1 className="mt-1 text-2xl font-semibold">
           {order ? `${METHOD_LABEL[order.paymentMethod ?? ''] ?? 'Online payment'}` : 'Pay for your order'}
