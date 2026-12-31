@@ -12,6 +12,7 @@ import { menuRouter } from './menu.routes.js';
 import { publicRouter } from './public.routes.js';
 import { staffRouter } from './staff.routes.js';
 
+
 export const apiRouter = Router();
 
 apiRouter.use('/health', healthRouter);

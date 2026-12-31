@@ -40,8 +40,17 @@ export function csrfProtection(req: Request, _res: Response, next: NextFunction)
 
   // Defence in depth: when a browser sends an Origin, it must be one we allow.
   const origin = req.get('origin');
-  if (origin && !env.CORS_ORIGINS.includes('*') && !env.CORS_ORIGINS.includes(origin)) {
-    return next(new AppError(403, 'CSRF_FAILED', 'Request origin is not allowed'));
+  if (origin) {
+    // The deployed frontend calling its own /api lives on the same host.
+    let sameOrigin = false;
+    try {
+      sameOrigin = new URL(origin).host === req.get('host');
+    } catch {
+      sameOrigin = false;
+    }
+    if (!sameOrigin && !env.CORS_ORIGINS.includes('*') && !env.CORS_ORIGINS.includes(origin)) {
+      return next(new AppError(403, 'CSRF_FAILED', 'Request origin is not allowed'));
+    }
   }
 
   next();

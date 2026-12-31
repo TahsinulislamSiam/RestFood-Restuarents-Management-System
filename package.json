@@ -1,6 +1,7 @@
 {
   "name": "restfood",
   "private": true,
+  "type": "module",
   "description": "QR-based restaurant ordering system (client + server)",
   "scripts": {
     "server": "npm --prefix server run dev",

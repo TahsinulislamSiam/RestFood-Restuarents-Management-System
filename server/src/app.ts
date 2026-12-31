@@ -10,6 +10,16 @@ import { apiLimiter } from './middleware/rateLimit.js';
 import { apiRouter } from './routes/index.js';
 import { uploadRoot } from './services/storage.service.js';
 
+/** True when the browser called our own API from our own page (same host). */
+export function isSameOrigin(origin: string | undefined, host: string | undefined): boolean {
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export function createApp(): Express {
   const app = express();
 
@@ -26,21 +36,27 @@ export function createApp(): Express {
   );
 
   app.use(
-    cors({
-      origin: (origin, callback) => {
-        // Same-origin/server-to-server requests have no Origin header.
-        if (!origin) return callback(null, true);
-        if (env.CORS_ORIGINS.includes(origin) || env.CORS_ORIGINS.includes('*')) {
-          return callback(null, true);
-        }
-        return callback(AppError.forbidden(`Origin ${origin} is not allowed by CORS`));
-      },
-      methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
-      // Session + CSRF cookies travel with the request, so the browser must be
-      // allowed to send credentials — but only for the origins listed above.
-      credentials: true,
-      maxAge: 600,
+    cors((req, callback) => {
+      const origin = req.header('origin');
+      const options = {
+        origin: true,
+        methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+        // Session + CSRF cookies travel with the request, so the browser must be
+        // allowed to send credentials — but only for allowed origins.
+        credentials: true,
+        maxAge: 600,
+      };
+
+      // Server-to-server requests have no Origin header.
+      if (!origin) return callback(null, options);
+      if (env.CORS_ORIGINS.includes(origin) || env.CORS_ORIGINS.includes('*')) {
+        return callback(null, options);
+      }
+      // The deployed frontend calling its own /api on the same host.
+      if (isSameOrigin(origin, req.get('host'))) return callback(null, options);
+
+      return callback(AppError.forbidden(`Origin ${origin} is not allowed by CORS`));
     }),
   );
 
