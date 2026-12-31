@@ -15,6 +15,7 @@ import OrderPage from './pages/customer/OrderPage';
 import OrderStatusPage from './pages/customer/OrderStatusPage';
 import PayPage from './pages/customer/PayPage';
 import TreeBackdrop from './components/TreeBackdrop';
+import ButtonDraw from './components/ButtonDraw';
 import { ToastProvider } from './components/Toast';
 
 function NotFound() {
@@ -37,6 +38,7 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <TreeBackdrop />
+          <ButtonDraw />
           <Routes>
           {/* Public restaurant page: info + menu browsing (no auth). */}
           <Route path="/" element={<PublicHome />} />

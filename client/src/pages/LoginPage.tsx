@@ -39,9 +39,7 @@ export default function LoginPage() {
     <div className="grid min-h-screen place-items-center app-bg px-6 py-12 text-neutral-100">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-500 font-bold text-[#141110]">
-            RF
-          </span>
+          <img src="/logo.png" alt="RestFood" className="h-12 w-12 rounded-xl object-contain" />
           <div>
             <h1 className="text-lg font-semibold leading-tight">RestFood staff</h1>
             <p className="text-xs uppercase tracking-widest text-cyan-400">Staff sign in</p>

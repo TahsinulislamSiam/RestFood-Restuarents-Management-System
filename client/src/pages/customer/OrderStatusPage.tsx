@@ -95,13 +95,21 @@ export default function OrderStatusPage() {
             <p className="text-xs uppercase tracking-widest text-cyan-400">Your table</p>
             <h1 className="text-2xl font-semibold">{tableNumber ? `Table ${tableNumber}` : 'Your orders'}</h1>
           </div>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-500"
-          >
-            Refresh
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-500"
+            >
+              ← Home
+            </Link>
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-500"
+            >
+              Refresh
+            </button>
+          </div>
         </header>
 
         {error && <ErrorBanner message={error} onRetry={() => void load()} />}

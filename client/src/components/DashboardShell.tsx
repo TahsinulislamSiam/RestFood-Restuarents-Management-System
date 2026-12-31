@@ -41,9 +41,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-10 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-500 text-sm font-bold text-[#141110]">
-              RF
-            </span>
+            <img src="/logo.png" alt="RestFood" className="h-9 w-9 rounded-lg object-contain" />
             <span className="font-semibold tracking-tight">RestFood</span>
           </Link>
 

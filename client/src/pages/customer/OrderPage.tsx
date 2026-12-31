@@ -182,9 +182,7 @@ export default function OrderPage() {
     return (
       <div className="grid min-h-screen place-items-center app-bg px-6 text-center text-neutral-100">
         <div className="max-w-sm">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#141110]">
-            RF
-          </span>
+          <img src="/logo.png" alt="RestFood" className="mx-auto h-16 w-16 rounded-2xl object-contain" />
           <h1 className="mt-5 text-xl font-semibold">Scan the QR code on your table</h1>
           <p className="mt-2 text-sm text-neutral-400">
             Your table session is missing or has ended. Scan the QR code on your table to start a new one.
@@ -215,12 +213,20 @@ export default function OrderPage() {
               {session ? `Table ${session.tableNumber}` : 'Menu'}
             </h1>
           </div>
-          <Link
-            to="/order/status"
-            className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-500"
-          >
-            My orders
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-500"
+            >
+              ← Home
+            </Link>
+            <Link
+              to="/order/status"
+              className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-neutral-500"
+            >
+              My orders
+            </Link>
+          </div>
         </header>
 
         <div className="sticky top-2 z-10 mt-4 rounded-2xl border border-neutral-800 bg-neutral-900/85 p-3 shadow-lg shadow-black/20 backdrop-blur">

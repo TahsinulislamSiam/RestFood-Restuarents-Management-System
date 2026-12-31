@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError, type PublicCategory, type RestaurantInfo } from '../../lib/api';
 import { EmptyState, ErrorBanner, Loading } from '../../components/States';
-import OrderPage from '../customer/OrderPage';
 
 function formatPrice(price: string) {
   return `৳${price}`;
@@ -15,17 +14,7 @@ export default function PublicHome() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  // A guest who already scanned a table QR (session cookie present) goes
-  // straight into the interactive ordering menu instead of the browse view.
-  const [hasSession, setHasSession] = useState(false);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    api
-      .guestSession()
-      .then(() => setHasSession(true))
-      .catch(() => setHasSession(false));
-  }, []);
 
   /**
    * "Add to cart" from the public page: make sure this browser has a table
@@ -81,8 +70,6 @@ export default function PublicHome() {
       .filter((category) => category.items.length > 0);
   }, [menu, search, activeCategory]);
 
-  if (hasSession) return <OrderPage />;
-
   return (
     <div className="min-h-screen app-bg text-neutral-100">
       <div className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6 lg:max-w-5xl">
@@ -95,9 +82,11 @@ export default function PublicHome() {
               className="h-14 w-14 shrink-0 rounded-2xl border border-neutral-800 bg-neutral-900 object-cover"
             />
           ) : (
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-cyan-500 font-bold text-[#141110]">
-              RF
-            </div>
+            <img
+              src="/logo.png"
+              alt="RestFood"
+              className="h-14 w-14 shrink-0 rounded-2xl object-contain"
+            />
           )}
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-semibold">{info?.name ?? 'Loading…'}</h1>
