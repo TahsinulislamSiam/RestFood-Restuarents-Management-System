@@ -35,7 +35,7 @@ export function ReceptionDashboard() {
     <div className="space-y-10">
       <SoldOutBoard
         title="Reception"
-        blurb="Mark dishes sold out while service is running. Order queues arrive in the next module."
+        blurb="Mark dishes sold out while service is running, and close table sessions when guests leave."
       />
       <TableSessionsPanel />
     </div>

@@ -24,7 +24,7 @@ export default function AdminOverview() {
       <header>
         <h1 className="text-2xl font-semibold">Overview</h1>
         <p className="mt-1 text-sm text-neutral-400">
-          Module 2: staff accounts, roles and table QR codes are live. Customer scanning arrives in Module 4.
+Staff, tables, menu, ordering, payment and the kitchen queue are live.
         </p>
       </header>
 
